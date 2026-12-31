@@ -1,23 +1,24 @@
 \documentclass[
-    ref = refDemo.bib,
-    coverpage = coverpage,
-    geometry = b5,
-    lang = cn,
-    colorbox = true,
-    margin = true
+  lang      = cn,
+  geometry  = b5,
+  margin    = true,
+  colorbox  = true,
+  coverpage = coverpage,   % 也可以使用 PDF 文件，例如 cover.pdf
+  ref       = refDemo
 ]{spBook}
-\spTitle{\texttt{spTitle} Document}
-\spAuthor{Sweet Pastry}
+
+\title{\texttt{spBook} 中文书籍示例}
+\author{香饽饽}
 \date{\today}
-\theoremlisttype{all}
 
 \begin{document}
-    \frontmatter
-    \chapter{Preface}
-    \lipsum[1-10]
 
-    \mainmatter
-    \input{chapter1}
-    \input{chapter2}
-    \input{chapter3}
-\end{document}
+\frontmatter             % 自动排印封面、书名页和目录
+\input{preface}
+
+\mainmatter
+\input{chapter1}
+\input{chapter2}
+\input{chapter3}
+
+\end{document}           % 自动排印插图索引、表格索引、陈述索引和参考文献

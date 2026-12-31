@@ -1,84 +1,132 @@
 ![Cover](pic/cover.png)
 
 # spTemplate
-This repository provides a collection of LaTeX class templates designed to enhance the clarity and conciseness of the main.tex files. It allows users to focus on the content of their work, rather than the intricacies of LaTeX code.
 
-> [!Note]
-> **Note**: This template is designed to provide an easy-to-use LaTeX writing framework for undergraduates who are new to LaTeX but need it for their writing tasks.
+Three LaTeX classes that keep your `.tex` file short, so that you can concentrate on the text instead of the preamble.
 
-> [!Warning]
-> **Warning**: ⚠️ **Not** for Journal Submissions - This is not intended as a formal academic writing template for specific journals or conferences.
+> [!NOTE]
+> The templates are made for students who are new to LaTeX but need it for their writing tasks. They are **not** intended for submissions to journals or conferences.
 
-Purpose:
-* 📄 Beginner-Friendly - Simplifies the LaTeX setup process, allowing users to focus on content rather than complex configurations.
-* 🚀 Quick Start - Ideal for coursework, notes, and general document preparation.
+## Example
 
-### Example
-Here is a short example for `spArticle`:
-```LaTeX
+```latex
 \documentclass[
-    column = twocolumn,
-    ref = refDemo.bib,
-    lang = cn
+  lang   = cn,
+  column = twocolumn,
+  ref    = refcn
 ]{spArticle}
-\spTitle{中文标题}
-\spAuthor{香饽饽}
-\spAffiliation{复旦大学}
+
+\title{用单摆测量重力加速度}
+\author{香饽饽}
+\affiliation{复旦大学}
+\abstract{本实验通过测量单摆的周期确定重力加速度……}
 
 \begin{document}
-    \lipsum[1-3]    % 假设是中文假文 assume here is chinese blindtext
+  \section{引言}
+    单摆是物理学中最古老的精密仪器之一……
 \end{document}
 ```
-**may** seems like:
-![demo](pic/cn2col.png)
-Overall, the main `.tex` file requires no unnecessary or excessive code, allowing users to focus solely on their content without worrying about complex syntax or difficult-to-remember commands.
 
-### feature library
-spArticle, two column mode:
-![spArtibleDemo1](pic/spArticleDemo1.png)
-![spArticleDemo2](pic/spArticleDemo2.png)
+The complete source is [cnTwocol.tex](demo/spArticle/cnTwocol.tex); the result looks like this:
 
-spBeamer, style2:
-![spBeamerDomo1](pic/spBeamerDemo1.png)
-![spBeamerDomo2](pic/spBeamerDemo2.png)
-![spBeamerDomo3](pic/spBeamerDemo3.png)
-![spBeamerDomo5](pic/spBeamerDemo5.png)
+![A Chinese article in two columns](pic/cn2col.png)
 
-spBook:
-![spBookDemo1](pic/spBookDemo1.png)
-![spBookDemo2](pic/spBookDemo2.png)
-![spBookDemo3](pic/spBookDemo3.png)
-![spBookDemo4](pic/spBookDemo4.png)
-![spBookDemo5](pic/spBookDemo5.png)
+## Getting started
 
+1. Clone or download the repository.
 
-# How to Use
+   ```sh
+   git clone https://github.com/HaiXuan-Lin/spTemplate.git
+   ```
 
-To get started, clone this repository to your local machine and copy the `.cls` file to your working directory.
+2. Copy the class file that you need, for example `spArticle.cls`, into the folder of your document. Each class is a single, self-contained file.
+
+3. Create a `.tex` file as shown above and, if you cite something, a `.bib` file. By default the classes look for `ref.bib`; another name is given with the option `ref`.
+
+4. Compile the document with XeLaTeX and biber:
+
+   ```sh
+   xelatex -shell-escape <file>
+   biber <file>
+   xelatex -shell-escape <file>
+   xelatex -shell-escape <file>
+   ```
+
+   `-shell-escape` is needed by `spBook` to sort its statement index. English documents can be compiled with pdfLaTeX, too; use XeLaTeX for Chinese.
+
+The classes require LaTeX 2022-11-01 or newer, that is, TeX Live 2023 or a current MiKTeX.
+
+## Commands
+
+| Command | `spArticle` | `spBeamer` | `spBook` |
+| --- | :---: | :---: | :---: |
+| `\title{…}`, `\author{…}`, `\date{…}` | ✓ | ✓ | ✓ |
+| `\subtitle{…}` | | ✓ | |
+| `\affiliation{…}` | ✓ | ✓ | |
+| `\abstract{…}` | ✓ | | |
+| `\coverpage{…}` | | | ✓ |
+| `\chapter[short title]{title}` | | | ✓ |
+
+In `spBeamer`, `\author` and `\affiliation` accept a short form for the footline, e.g.
+`\author[SP]{Sweet Pastry}`.
+
+## Options
+
+| Option | Values (default first) | Classes |
+| --- | --- | --- |
+| `lang` | `en`, `cn` | all |
+| `ref` | name of the `.bib` file (`ref`) | all |
+| `bibstyle` | any biblatex style (`ieee` or `gb7714-2015`, depending on `lang`) | all |
+| `nocite` | `true`, `false`: also print entries that are not cited | all |
+| `colorlinks` | `true`, `false` | all |
+| `mathfont` | `palatino`, `fourier`, `times`, `euler`, … | all |
+| `column` | `twocolumn`, `onecolumn` | `spArticle` |
+| `style` | `0` to `5` | `spBeamer` |
+| `sectionpagestyle` | `0`, `1` | `spBeamer` |
+| `geometry` | `a4`, `b5` | `spBook` |
+| `margin` | `false`, `true`: wide margin for notes | `spBook` |
+| `colorbox` | `false`, `true`: coloured theorems | `spBook` |
+| `coverpage` | a `.pdf` or `.tex` file | `spBook` |
+
+The metadata (`title`, `author`, …) can be given as options, too.
+
+## Gallery
+
+### spArticle
+
+![Documentation of spArticle, pages 1 and 2](pic/spArticleDemo1.png)
+![Documentation of spArticle, pages 3 and 4](pic/spArticleDemo2.png)
+
+### spBeamer
+
+![The six colour styles](pic/spBeamerDemo1.png)
+![Slides of the light demo](pic/spBeamerDemo2.png)
+![Slides of the dark demo](pic/spBeamerDemo3.png)
+![Blocks and highlighting](pic/spBeamerDemo4.png)
+![Mathematics, diagrams and chemistry](pic/spBeamerDemo5.png)
+
+### spBook
+
+![Cover and title page](pic/spBookDemo1.png)
+![Table of contents and preface](pic/spBookDemo2.png)
+![Coloured statements and diagrams](pic/spBookDemo3.png)
+![A chapter of a Chinese novel](pic/spBookDemo4.png)
+![Mathematics in Chinese with notes in the margin](pic/spBookDemo5.png)
+
+## Building the demos
+
+Every folder in `demo` and `doc` contains a `Makefile`:
 
 ```sh
-git clone https://github.com/SweetPastry/spTemplate.git
+cd demo/spArticle
+make              # all documents
+make cnTwocol     # a single document
 ```
 
-For example, if you need to start writing an article for a homework assignment, copy `spArticle.cls` to your homework folder. Then, create a new `.tex` file for the content and a `.bib` file for references (if needed).
+## Feedback
 
-Refer to the instruction document in the doc folder for a quick guide on how to use the template.
+If you encounter an error or a warning, please open an [issue](https://github.com/HaiXuan-Lin/spTemplate/issues).
 
-### Compilation
+## License
 
-To compile your document, use **`xelatex`** with option `-shell-escape` (for `makeindex`) and **`biber`** in the following order:
-
-```sh
-xelatex -shell-escape <texfile>
-biber <texfile>
-xelatex -shell-escape <texfile>
-xelatex -shell-escape <texfile>
-```
-
-This sequence ensures proper handling of references and document structure.
-
-# Feedback
-If you encounter any errors or warnings, please feel free to report them to the author.
-
-# License
-The entire codebase is under ***CC BY 4.0***.
+[CC BY 4.0](LICENSE)

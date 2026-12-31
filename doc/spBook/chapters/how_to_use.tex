@@ -1,70 +1,163 @@
-\spChapter{How to Use \texttt{spBook}?}
+\chapter{Using \texttt{spBook}}
 
-\section{Preamble}
-    The \texttt{spBook} class encapsulates most of the configurations for book typography, including PDF hyperref setup and various other features. This means that unless you wish to add new functionality or modify existing features, there is no need to write redundant \LaTeX code in your preamble. Simply follow the provided structure.
+\section{A First Book}
+\label{sec:first}
 
-    This template also defines several new commands to pass information to private macros within \texttt{spBook}. These macros are used to customize and individualize your PDF, such as setting the author name.
+Copy \texttt{spBook.cls} into the folder of your book and create a \texttt{.tex} file
+next to it:
+\begin{code}
+\documentclass[
+  lang      = en,
+  geometry  = b5,
+  colorbox  = true,
+  coverpage = cover.pdf,
+  ref       = myrefs
+]{spBook}
 
-    \begin{Verbatim}
-        \documentclass[
-            ref = <bib File>
-            bibstyle = <bib Style>,
-            lang = <en/cn>,
-            coverpage = <PDF/.tex>,
-            geometry = <a4/b5>,
-            nocite = <true/false>,
-            colorlinks = <true/false>
-        ]{spBook}
+\title{My Lecture Notes}
+\author{Your Name}
+\date{\today}
 
-        \spTitle{<Your PDF Title>}
-        \spAuthor{<Your PDF Author>}
-        \spDate{<default \today>}
+\begin{document}
 
-        \begin{document}
-            \frontmatter
-            % """
-            % here is preface part, for example:
-            \spChapter[<Title for display>]{%
-            <Title for content table and page header>}
-                \lipsum[1-5]
-            % """
+\frontmatter
+\chapter{Preface}
+  Why I wrote this book ...
 
-            \mainmatter
-            % """
-            % here is main text part, for example:
-            \spChapter[Experiment Principle]{Experiment Principle}
-                \lipsum[5-10]
-            \spChapter[Conclusion]{Conclusion}
-                \lipsum[5-10]
-            % """
-        \end{document}
-    \end{Verbatim}
+\mainmatter
+\chapter{Introduction}
+  \section{Motivation}
+    ...
 
-\section{Options}
-    In this section, I will provide a detailed explanation of each option and its functionality.
+\appendix
+\chapter{Tables}
+    ...
 
-    \begin{enumerate}
-        \item\texttt{ref}: A string macro that specifies the name of your bibliography file. If your essay includes references, you must assign your \texttt{.bib} file name to \texttt{ref}. For example, use \texttt{ref=myRef} or \texttt{ref=myRef.bib}. The default value is \texttt{ref}.
-        \item\texttt{bibstyle}: A string macro that allows you to specify the desired bibliography style. For instance, you can set \texttt{bibstyle=apa}. The default value is \texttt{ieee} for English documents (\texttt{lang=en}) and \texttt{gb7714-2015} for Chinese documents (\texttt{lang=cn}).
-        \item\texttt{lang}: A string macro that specifies the document language. The options are \texttt{en} (English) and \texttt{cn} (Chinese), with the default being \texttt{en}.
-        \item\texttt{coverpage}: A string macro that allows you to include a custom cover page, either as a PDF or a \texttt{.tex} file. The specified cover page will be added at the beginning of the final PDF.
-        \item\texttt{nocite}: A boolean macro that determines whether all entries in the \texttt{.bib} file are included in the bibliography, regardless of citation. The default value is \texttt{true}, meaning all entries will be printed even if they are not cited. If you use a large \texttt{.bib} file as a general citation library, you may wish to set this to \texttt{false}.
-        \item\texttt{colorlinks}: A boolean macro that specifies whether hyperlinks in the final PDF should be colorful. The default value is \texttt{true}. If you prefer plain hyperlinks, set this to \texttt{false}.
-    \end{enumerate}
+\end{document}
+\end{code}
+Compile it with \texttt{xelatex} and \texttt{biber}:
+\begin{code}
+xelatex -shell-escape book
+biber   book
+xelatex -shell-escape book
+xelatex -shell-escape book
+\end{code}
+The option \texttt{-shell-escape} is required here, because the class calls
+\texttt{truexindy} to sort the statement index (Section~\ref{sec:index}). English
+books can be compiled with \texttt{pdflatex} as well; Chinese books should always be
+compiled with \texttt{xelatex}.
 
-\section{Command}
-    The \texttt{spBook} class introduces several enhanced commands for specifying key information, enabling more streamlined and efficient document customization.
-    \begin{enumerate}
-        \item \texttt{\textbackslash spTitle\{\}}: Functions similarly to \texttt{\textbackslash title\{\}} and is used in the same manner.
-        \item \texttt{\textbackslash spAuthor\{\}}: Functions similarly to \texttt{\textbackslash author\{\}} and is used in the same manner.
-        \item \texttt{\textbackslash spDate\{\}}: Functions similarly to \texttt{\textbackslash date\{\}} and is used in the same manner.
-        \item \texttt{\textbackslash spChapter[]{}}: This command provides enhanced customization for chapter titles. The required parameter specifies the text used for the table of contents and the page header, while the optional parameter customizes the chapter title displayed at the start of the chapter. For instance, \texttt{\textbackslash spChapter[Your Title]\{your title\}} will display \emph{Your Title} at the beginning of the chapter, while \emph{your title} will appear in the table of contents and the page header. It is important to note the difference between \texttt{\textbackslash spChapter\{your title\}} and \texttt{\textbackslash spChapter[]{your title}}. In the first case, the required parameter (\emph{your title}) is automatically used as the value for the optional parameter. In contrast, the second usage explicitly passes an empty string to the optional parameter, leaving the chapter title at the start of the chapter blank or stylized as per additional customization.
-    \end{enumerate}
+\section{Structure of the Book}
 
-\section{Document}
-    To allow users full control over the typographical logic of their document, essential commands for mode switching have not been all encapsulated. Users are expected to invoke these commands manually as needed.
+You are responsible for three commands that divide the book into its parts:
+\begin{description}
+  \item[\cs{frontmatter}] starts the front matter, which has roman page numbers and
+    unnumbered chapters. It also typesets the cover page, the title page and the table
+    of contents, so that neither \cs{maketitle} nor \cs{tableofcontents} is needed.
+  \item[\cs{mainmatter}] starts the main text with arabic page numbers and numbered
+    chapters.
+  \item[\cs{appendix}] switches to chapters that are numbered with letters. It is
+    optional.
+\end{description}
+At the end of the document the class adds the list of figures and the list of tables,
+if there are any, the statement index and the bibliography.
 
-    \begin{enumerate}
-        \item \texttt{\textbackslash frontmatter}: In the original \LaTeX, this command serves as a global compilation flow control mechanism but takes effect at a later stage. As a result, it may not be considered suitable for encapsulation. However, \texttt{spBook} has encapsulated several other essential yet manually invoked commands, such as \texttt{\textbackslash maketitle} and \texttt{\textbackslash tableofcontents}, into \texttt{\textbackslash frontmatter}. In other words, once the user declares \texttt{\textbackslash frontmatter} to switch the book stage to the preface section, the book title and table of contents will be generated automatically.
-        \item \texttt{\textbackslash mainmatter}: Users are expected to manually use this commands to explicitly enter the main text state.
-    \end{enumerate}
+\section{Commands}
+
+Book information is set with the standard commands of \LaTeX, either in the preamble
+or anywhere before \cs{frontmatter}:
+\begin{description}
+  \item[\cs{title}\marg{text}] Title of the book.
+  \item[\cs{author}\marg{names}] Author; separate several authors with \cs{and}.
+  \item[\cs{date}\marg{date}] Date; the default is \cs{today}.
+  \item[\cs{coverpage}\marg{file}] Cover page, a \texttt{.pdf} or a \texttt{.tex}
+    file. This is the same as the option \texttt{coverpage}.
+\end{description}
+Chapters are started with the standard command, too:
+\begin{description}
+  \item[\cs{chapter}\oarg{short title}\marg{title}] The title is printed at the
+    beginning of the chapter. The short title is used in the table of contents and in
+    the running head; it defaults to the title. A short title is required if the title
+    contains a line break:
+\end{description}
+\begin{code}
+\chapter[Experiment: The Pendulum]{Experiment\\The Pendulum}
+\end{code}
+
+\section{Class Options}
+
+The options in Table~\ref{tab:options} are given as
+\(\langle\textit{key}\rangle = \langle\textit{value}\rangle\) pairs in the optional
+argument of \cs{documentclass}. Values that contain a comma must be enclosed in braces.
+
+\begin{table}[ht]
+  \centering
+  \caption{Class options of \texttt{spBook}.}
+  \label{tab:options}
+  \smallskip
+  \footnotesize
+  \begin{tabularx}{\textwidth}{llX}
+    \hline
+    Option & Default & Description \\
+    \hline
+    \texttt{lang} & \texttt{en}
+      & Language, \texttt{en} (English) or \texttt{cn} (Chinese). \\
+    \texttt{geometry} & \texttt{a4} & Paper size, \texttt{a4} or \texttt{b5}. \\
+    \texttt{margin} & \texttt{false}
+      & Reserve a wide outer margin for notes, see Section~\ref{sec:margin}. \\
+    \texttt{colorbox} & \texttt{false}
+      & Print the most important statements on a coloured background, see
+        Section~\ref{sec:statements}. \\
+    \texttt{coverpage} & none
+      & Cover page. The extension \texttt{.tex} may be omitted. \\
+    \texttt{mathfont} & Computer Modern
+      & Font for mathematics: \texttt{palatino}, \texttt{fourier}, \texttt{fouriernc},
+        \texttt{times}, \texttt{newtx}, \texttt{euler}, \texttt{arev}, \texttt{design},
+        \texttt{cmbridge}, \texttt{k} or \texttt{ptmx}. \\
+    \texttt{colorlinks} & \texttt{true}
+      & Print links in colour; \texttt{false} hides them. \\
+    \texttt{ref} & \texttt{ref}
+      & Bibliography database. The extension \texttt{.bib} may be omitted. \\
+    \texttt{bibstyle} & \texttt{ieee}
+      & Any style of \texttt{biblatex}. The default for Chinese books is
+        \texttt{gb7714-2015}. \\
+    \texttt{nocite} & \texttt{true}
+      & Print all entries of the database, whether they are cited or not. \\
+    \texttt{title}, \texttt{author}, \texttt{date} & placeholders
+      & Alternatives to the commands of the same name. \\
+    \hline
+  \end{tabularx}
+\end{table}
+
+\section{Notes in the Margin}
+\label{sec:margin}
+
+With \texttt{margin = true} the outer margin becomes wide enough for short notes, and
+the packages \texttt{marginnote} and \texttt{sidenotes} are loaded:
+\begin{code}
+Some text.\marginnote{An unnumbered note.}
+Some text.\sidenote{A numbered note.}
+\end{code}
+The demonstration book in \texttt{demo/spBook} uses this layout.
+
+\section{Upgrading from Version 1}
+
+Since version 2.0.0 the class uses the standard names of \LaTeX:
+\begin{center}
+  \small
+  \begin{tabular}{ll}
+    \hline
+    Version 1 & Version 2 \\
+    \hline
+    \cs{spTitle}\marg{text}     & \cs{title}\marg{text} \\
+    \cs{spAuthor}\marg{names}   & \cs{author}\marg{names} \\
+    \cs{spDate}\marg{date}      & \cs{date}\marg{date} \\
+    \cs{spCoverpage}\marg{file} & \cs{coverpage}\marg{file} \\
+    \cs{spChapter}\marg{title}  & \cs{chapter}\marg{title} \\
+    \cs{spChapter}\oarg{title}\marg{short title}
+      & \cs{chapter}\oarg{short title}\marg{title} \\
+    \hline
+  \end{tabular}
+\end{center}
+Mind the last line: \cs{spChapter} expected the short title in braces, whereas
+\cs{chapter} expects it in brackets, so \textbf{the two arguments must be swapped}.

@@ -1,27 +1,30 @@
-XE_COMPILE = xelatex -interaction=nonstopmode -shell-escape
-PDF_COMPILE = pdflatex -interaction=nonstopmode -shell-escape
+# Documentation of spArticle
+#
+#   make            compile every document with XeLaTeX
+#   make <name>     compile a single document, e.g. "make en"
+#   make pdf        compile with pdfLaTeX
+#   make clean      remove the auxiliary files
 
-EN = en
+ENGINE  = xelatex
+FLAGS   = -interaction=nonstopmode -shell-escape
+JOBS    = en
+PDFJOBS = $(JOBS)
+AUXEXT  = aux bbl bcf blg fdb_latexmk fls idx ilg ind lof log lot nav out \
+          run.xml snm synctex.gz thm toc vrb xdv
 
-default:
-	make xe
+.PHONY: all pdf clean $(JOBS)
 
-xe:
-	$(XE_COMPILE) $(EN)
-	biber $(EN)
-	$(XE_COMPILE) $(EN)
-	$(XE_COMPILE) $(EN)
-	latexmk -c $(EN).tex
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+all: $(JOBS)
 
 pdf:
-	$(PDF_COMPILE) $(EN)
-	biber $(EN)
-	$(PDF_COMPILE) $(EN)
-	$(PDF_COMPILE) $(EN)
-	latexmk -c $(EN).tex
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+	$(MAKE) ENGINE=pdflatex $(PDFJOBS)
+
+$(JOBS):
+	$(ENGINE) $(FLAGS) $@
+	biber $@
+	$(ENGINE) $(FLAGS) $@
+	$(ENGINE) $(FLAGS) $@
+	@rm -f $(addprefix $@.,$(AUXEXT))
+
+clean:
+	@rm -f $(foreach job,$(JOBS),$(addprefix $(job).,$(AUXEXT)))

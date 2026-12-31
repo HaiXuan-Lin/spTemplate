@@ -1,27 +1,25 @@
-XE_COMPILE = xelatex -interaction=nonstopmode -shell-escape
-PDF_COMPILE = pdflatex -interaction=nonstopmode -shell-escape
+# Demonstration book of spBook (Chinese, hence XeLaTeX only)
+#
+#   make            compile every document with XeLaTeX
+#   make <name>     compile a single document, e.g. "make demo"
+#   make clean      remove the auxiliary files
 
-default:
-	$(XE_COMPILE) demo
-	biber demo
-	$(XE_COMPILE) demo
-	$(XE_COMPILE) demo
-	latexmk -c demo
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.dvi
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+ENGINE  = xelatex
+FLAGS   = -interaction=nonstopmode -shell-escape
+JOBS    = demo
+AUXEXT  = aux bbl bcf blg fdb_latexmk fls idx ilg ind lof log lot nav out \
+          run.xml snm synctex.gz thm toc vrb xdv
 
-coverpage:
-	$(XE_COMPILE) coverpage
-	$(XE_COMPILE) coverpage
-	$(XE_COMPILE) coverpage
+.PHONY: all clean $(JOBS)
 
-pdf:
-	$(PDF_COMPILE) demo
-	biber demo
-	$(PDF_COMPILE) demo
-	$(PDF_COMPILE) demo
-	latexmk -c demo
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.dvi
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+all: $(JOBS)
+
+$(JOBS):
+	$(ENGINE) $(FLAGS) $@
+	biber $@
+	$(ENGINE) $(FLAGS) $@
+	$(ENGINE) $(FLAGS) $@
+	@rm -f $(addprefix $@.,$(AUXEXT)) statement.idx statement.ind statement.ilg
+
+clean:
+	@rm -f $(foreach job,$(JOBS),$(addprefix $(job).,$(AUXEXT))) statement.idx statement.ind statement.ilg

@@ -1,2 +1,20 @@
-\chapter{This is Preface}
-    \lipsum[1-5]
+\chapter{前言}
+
+这是一本用 \texttt{spBook} 排印的示例书籍。全书的导言区只有一条 \verb|\documentclass|
+命令和书名、作者、日期三项信息，其余排版细节均由文档类完成。
+
+本书分为两个部分。前两章选自曹雪芹的《红楼梦》，用来展示长篇中文文本的版面，包括
+章标题、页眉以及文中诗词的排法。章标题分两行排印，而目录和页眉中使用单行的短标题，写法是
+\begin{Verbatim}[fontsize = \small]
+\chapter[短标题]{第一行\\第二行}
+\end{Verbatim}
+
+第三章是一段数学讲义，用来展示带颜色的定理类环境、边注、插图、表格以及自动生成的陈述索引。
+书末的插图索引、表格索引、陈述索引和参考文献同样是自动生成的。
+
+各个选项与命令的详细说明见 \texttt{doc/spBook/doc.pdf}。
+
+\begin{flushright}
+  香饽饽\\
+  复旦大学
+\end{flushright}

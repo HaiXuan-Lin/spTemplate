@@ -1,37 +1,30 @@
-default:
-	xelatex -interaction=nonstopmode -shell-escape dark
-	biber dark
-	xelatex -interaction=nonstopmode -shell-escape dark
-	xelatex -interaction=nonstopmode -shell-escape dark
-	latexmk -c dark
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.nav *.snm
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+# Demonstration slides of spBeamer
+#
+#   make            compile every document with XeLaTeX
+#   make <name>     compile a single document, e.g. "make light"
+#   make pdf        compile with pdfLaTeX
+#   make clean      remove the auxiliary files
 
-	xelatex -interaction=nonstopmode -shell-escape light
-	biber light
-	xelatex -interaction=nonstopmode -shell-escape light
-	xelatex -interaction=nonstopmode -shell-escape light
-	latexmk -c light
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.nav *.snm
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+ENGINE  = xelatex
+FLAGS   = -interaction=nonstopmode -shell-escape
+JOBS    = light dark
+PDFJOBS = $(JOBS)
+AUXEXT  = aux bbl bcf blg fdb_latexmk fls idx ilg ind lof log lot nav out \
+          run.xml snm synctex.gz thm toc vrb xdv
+
+.PHONY: all pdf clean $(JOBS)
+
+all: $(JOBS)
 
 pdf:
-	pdflatex -interaction=nonstopmode -shell-escape dark
-	biber dark
-	pdflatex -interaction=nonstopmode -shell-escape dark
-	pdflatex -interaction=nonstopmode -shell-escape dark
-	latexmk -c dark
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.nav *.snm
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+	$(MAKE) ENGINE=pdflatex $(PDFJOBS)
 
-	pdflatex -interaction=nonstopmode -shell-escape light
-	biber light
-	pdflatex -interaction=nonstopmode -shell-escape light
-	pdflatex -interaction=nonstopmode -shell-escape light
-	latexmk -c light
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.nav *.snm
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+$(JOBS):
+	$(ENGINE) $(FLAGS) $@
+	biber $@
+	$(ENGINE) $(FLAGS) $@
+	$(ENGINE) $(FLAGS) $@
+	@rm -f $(addprefix $@.,$(AUXEXT))
+
+clean:
+	@rm -f $(foreach job,$(JOBS),$(addprefix $(job).,$(AUXEXT)))

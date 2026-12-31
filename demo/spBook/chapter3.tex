@@ -1,39 +1,128 @@
-\spChapter[正式写作示例\\Formal writing demo]{正式写作示例, Formal writing demo}
-    \section{Math Writing, 数理类写作}
-        \lipsum[1-2]
-        \marginnote{\scriptsize This is a marginnote}
-        \begin{definition}
-            If \(a\) and \(b\) are even integers, then their sum \(a+b\) is even.
-        \end{definition}
-        \lipsum[3-4]
-        \begin{lemma}[Some lemma]
-            Since \(a\) and \(b\) are even, there exist integers \(k\) and \(m\) such that 
-            \[
-            a = 2k \quad \text{and} \quad b = 2m.
-            \]
-            Then,
-            \[
-            a+b = 2k + 2m = 2(k+m).
-            \]
-            Because \(k+m\) is an integer, \(a+b\) is divisible by 2 and therefore even.
-        \end{lemma}
-        \lipsum[5]
-        \begin{corollary}[Corollary][Newton Corollary]
-            If \(a\) and \(b\) are odd integers, then their product \(ab\) is odd.
-        \end{corollary}
-        \lipsum[6-7]
-        \sidenote{This is sidenote}
-        \begin{corollary}[theorem][Newton@ImNewton!YouAreNewton]
-            \lipsum[8]
-        \end{corollary}
-        \lipsum[10-11]
-        \begin{proposition}[中文命题][PaiXv@中文主显示(排序用的键是P开头的)!中文子显示]
-            壬戌之秋，七月既望，苏子与客泛舟游于赤壁之下。清风徐来，水波不兴。举酒属客，诵明月之诗，歌窈窕之章。少焉，月出于东山之上，徘徊于斗牛之间。白露横江，水光接天。纵一苇之所如，凌万顷之茫然。浩浩乎如冯虚御风，而不知其所止；飘飘乎如遗世独立，羽化而登仙。
-        \end{proposition}
-        \lipsum[12]
-        \begin{theorem}[一个简单的定理]
-            \lipsum[20]
-        \end{theorem}
-        \begin{theorem}[一个简单的定理][YiGeJianDanDeDingLi@定理显示]
-            \lipsum[20]
-        \end{theorem}
+\chapter[数学写作示例：压缩映射原理]{数学写作示例\\压缩映射原理}
+
+许多方程都可以改写成 \(x = f(x)\) 的形式，它的解称为 \(f\) 的\emph{不动点}。
+本章证明一个判别不动点存在且唯一的定理，并用它求解一个具体的方程。
+更多内容可参考 \cite{rudin1976principles}。
+
+\section{定义与引理}
+
+\begin{definition}[压缩映射][YaSuoYingShe@压缩映射]
+  设 \((X, d)\) 是度量空间。如果存在常数 \(q \in [0, 1)\)，使得对任意
+  \(x, y \in X\) 都有
+  \[
+    d\bigl( f(x), f(y) \bigr) \leq q \, d(x, y) ,
+  \]
+  则称 \(f \colon X \to X\) 是\emph{压缩映射}，\(q\) 称为\emph{压缩系数}。
+\end{definition}
+
+\marginnote{\footnotesize 由定义立即可知压缩映射是连续的。}
+任取一点 \(x_0 \in X\)，反复作用 \(f\) 就得到迭代序列
+\begin{equation}
+  \label{eq:iteration}
+  x_{n+1} = f(x_n), \qquad n = 0, 1, 2, \dots
+\end{equation}
+
+\begin{lemma}[迭代序列的估计][DieDai@迭代序列的估计]
+  \label{lem:estimate}
+  设 \(f\) 是压缩系数为 \(q\) 的压缩映射，则对任意 \(m > n \geq 0\) 有
+  \[
+    d(x_m, x_n) \leq \frac{q^n}{1 - q} \, d(x_1, x_0) .
+  \]
+\end{lemma}
+\begin{proof}
+  由归纳法得 \(d(x_{k+1}, x_k) \leq q^k \, d(x_1, x_0)\)。再由三角不等式，
+  \[
+    d(x_m, x_n)
+    \leq \sum_{k=n}^{m-1} d(x_{k+1}, x_k)
+    \leq \sum_{k=n}^{\infty} q^k \, d(x_1, x_0)
+    = \frac{q^n}{1 - q} \, d(x_1, x_0) .
+  \]
+\end{proof}
+
+\section{主要定理}
+
+\begin{theorem}[压缩映射原理][YaSuoYingShe@压缩映射!原理]
+  \label{thm:banach}
+  完备度量空间 \(X\) 上的压缩映射 \(f\) 有且仅有一个不动点 \(x^*\)，
+  并且对任意初值 \(x_0\)，由式~\eqref{eq:iteration} 定义的序列都收敛于 \(x^*\)。
+\end{theorem}
+\begin{proof}
+  由引理~\ref{lem:estimate}，\((x_n)\) 是柯西列；因为 \(X\) 完备，所以它收敛于某个
+  \(x^* \in X\)。在式~\eqref{eq:iteration} 两边取极限，由 \(f\) 的连续性得
+  \(x^* = f(x^*)\)。
+
+  若 \(y^*\) 也是不动点，则
+  \(d(x^*, y^*) = d\bigl( f(x^*), f(y^*) \bigr) \leq q \, d(x^*, y^*)\)，
+  而 \(q < 1\)，故 \(d(x^*, y^*) = 0\)，即 \(x^* = y^*\)。
+\end{proof}
+
+这一定理由巴拿赫在 1922 年的论文中给出。\sidenote{%
+  Banach, S. (1922). \emph{Sur les opérations dans les ensembles abstraits et leur
+  application aux équations intégrales}.}
+它的证明是构造性的，由此还可以得到误差的上界。
+
+\begin{corollary}[误差估计][WuChaGuJi@误差估计]
+  在定理~\ref{thm:banach} 的条件下，
+  \[
+    d(x_n, x^*) \leq \frac{q^n}{1 - q} \, d(x_1, x_0) .
+  \]
+\end{corollary}
+\begin{proof}
+  在引理~\ref{lem:estimate} 中令 \(m \to \infty\) 即可。
+\end{proof}
+
+\section{应用}
+
+\begin{example}[方程 \(x = \cos x\)][FangCheng@方程 \(x = \cos x\)]
+  余弦函数把 \([0, 1]\) 映到自身，并且在该区间上
+  \(\abs{\cos' x} = \sin x \leq \sin 1 < 0.85\)。由中值定理，它是压缩映射，
+  因此方程 \(x = \cos x\) 在 \([0, 1]\) 上有唯一解。
+\end{example}
+
+从 \(x_0 = 1\) 出发的迭代结果见表~\ref{tab:cosine}，其几何意义见
+图~\ref{fig:cobweb}：序列沿折线螺旋式地趋近两条曲线的交点。
+
+\begin{table}[H]
+  \centering
+  \caption{方程 \(x = \cos x\) 的迭代解}
+  \label{tab:cosine}
+  \smallskip
+  \begin{tabular}{rcc}
+    \hline
+    \(n\) & \(x_n\) & \(\abs{x_n - x^*}\) \\
+    \hline
+     1 & 0.540302 & \(2.0 \times 10^{-1}\) \\
+     2 & 0.857553 & \(1.2 \times 10^{-1}\) \\
+     5 & 0.701369 & \(3.8 \times 10^{-2}\) \\
+    10 & 0.744237 & \(5.2 \times 10^{-3}\) \\
+    20 & 0.739184 & \(9.9 \times 10^{-5}\) \\
+    30 & 0.739087 & \(1.9 \times 10^{-6}\) \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale = 5.5]
+    \draw[-Latex] (0,0) -- (1.2,0) node[below] {\(x\)};
+    \draw[-Latex] (0,0) -- (0,1.12) node[left] {\(y\)};
+    \draw[thick] (0,0) -- (1.05,1.05) node[right] {\(y = x\)};
+    \draw[thick, blue, domain = 0:1.05, samples = 60]
+      plot (\x, {cos(\x r)});
+    \node[blue, right] at (1.05,0.5) {\(y = \cos x\)};
+    \draw[red] (1,0)
+      -- (1,0.5403)      -- (0.5403,0.5403) -- (0.5403,0.8576) -- (0.8576,0.8576)
+      -- (0.8576,0.6543) -- (0.6543,0.6543) -- (0.6543,0.7935) -- (0.7935,0.7935)
+      -- (0.7935,0.7014) -- (0.7014,0.7014) -- (0.7014,0.7640) -- (0.7640,0.7640);
+    \node[red, below] at (1,0) {\(x_0\)};
+    \draw[dashed] (0.7391,0.7391) -- (0.7391,0) node[below] {\(x^*\)};
+  \end{tikzpicture}
+  \caption{迭代 \(x_{n+1} = \cos x_n\) 的几何意义}
+  \label{fig:cobweb}
+\end{figure}
+
+\begin{exercise}
+  证明：若仅假设对任意 \(x \neq y\) 有
+  \(d\bigl( f(x), f(y) \bigr) < d(x, y)\)，则不动点不一定存在。
+  （提示：在 \([1, +\infty)\) 上考虑 \(f(x) = x + 1/x\)。）
+\end{exercise}

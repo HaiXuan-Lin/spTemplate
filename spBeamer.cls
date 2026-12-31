@@ -1,414 +1,558 @@
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% spBeamer
-%
-% Github:
-% https://github.com/HaiXuan-Lin/spTemplate
-%
-% Authors:
-% Haixuan Lin (haixuan.lin2005@gmail.com)
-%
-% License:
-% CC BY 4.0
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%
+%% File: spBeamer.cls
+%%
+%% Copyright (C) 2025-2026 Haixuan Lin <haixuan.lin2005@gmail.com>
+%%
+\NeedsTeXFormat{LaTeX2e}[2022-11-01]
+\ProvidesExplClass {spBeamer} {2026-12-31} {2.0.0}
+  {Ready-to-write beamer class for talks and seminars}
 
 
-\NeedsTeXFormat{LaTeX2e}
-\ProvidesClass{spBeamer}[2026/09/01 version: 1.04.03, Author: Haixuan Lin]
+%%% ------------------------------------------------------------------ %%%
+%%% Messages
+%%% ------------------------------------------------------------------ %%%
+
+\msg_new:nnnn { spBeamer } { unknown-choice }
+  { Unknown~value~'#2'~for~option~'#1'. }
+  { Valid~values~are:~#3. }
+
+\msg_new:nnn { spBeamer } { patch-failed }
+  { Could~not~patch~the~command~'#1'. }
+
+\msg_new:nnn { spBeamer } { maketitle-ignored }
+  { The~title~page~is~typeset~automatically;~\token_to_str:N \maketitle \ ignored. }
 
 
-\RequirePackage{kvoptions, etoolbox, xstring}
-\SetupKeyvalOptions{%
-    family = @sp,
-    prefix = @sp@
+%%% ------------------------------------------------------------------ %%%
+%%% Class options
+%%% ------------------------------------------------------------------ %%%
+
+\tl_new:N   \l__spbeamer_title_tl
+\tl_new:N   \l__spbeamer_subtitle_tl
+\tl_new:N   \l__spbeamer_author_tl
+\tl_new:N   \l__spbeamer_author_short_tl
+\tl_new:N   \l__spbeamer_affiliation_tl
+\tl_new:N   \l__spbeamer_affiliation_short_tl
+\tl_new:N   \l__spbeamer_date_tl
+\str_new:N  \l__spbeamer_lang_str
+\str_new:N  \l__spbeamer_style_str
+\str_new:N  \l__spbeamer_section_style_str
+\str_new:N  \l__spbeamer_ref_str
+\str_new:N  \l__spbeamer_bibstyle_str
+\str_new:N  \l__spbeamer_mathfont_str
+\bool_new:N \l__spbeamer_colorlinks_bool
+\bool_new:N \l__spbeamer_nocite_bool
+
+\DeclareKeys
+  {
+    % Document metadata
+    title              .tl_set:N   = \l__spbeamer_title_tl ,
+    title              .initial:n  = { Here~is~title } ,
+    subtitle           .tl_set:N   = \l__spbeamer_subtitle_tl ,
+    author             .tl_set:N   = \l__spbeamer_author_tl ,
+    author             .initial:n  = { author } ,
+    authorinshort      .tl_set:N   = \l__spbeamer_author_short_tl ,
+    affiliation        .tl_set:N   = \l__spbeamer_affiliation_tl ,
+    affiliation        .initial:n  = { affiliation } ,
+    affiliationinshort .tl_set:N   = \l__spbeamer_affiliation_short_tl ,
+    date               .tl_set:N   = \l__spbeamer_date_tl ,
+    date               .initial:n  = { \today } ,
+    % Appearance
+    lang               .choices:nn =
+      { en , cn }
+      { \str_set_eq:NN \l__spbeamer_lang_str \l_keys_choice_str } ,
+    lang / unknown     .code:n     =
+      { \msg_error:nnnnn { spBeamer } { unknown-choice } { lang } {#1} { en,~cn } } ,
+    lang               .initial:n  = en ,
+    style              .choices:nn =
+      { 0 , 1 , 2 , 3 , 4 , 5 }
+      { \str_set_eq:NN \l__spbeamer_style_str \l_keys_choice_str } ,
+    style / unknown    .code:n     =
+      { \msg_error:nnnnn { spBeamer } { unknown-choice } { style } {#1} { 0,~...,~5 } } ,
+    style              .initial:n  = 0 ,
+    sectionpagestyle   .choices:nn =
+      { 0 , 1 }
+      { \str_set_eq:NN \l__spbeamer_section_style_str \l_keys_choice_str } ,
+    sectionpagestyle / unknown .code:n =
+      {
+        \msg_error:nnnnn { spBeamer } { unknown-choice }
+          { sectionpagestyle } {#1} { 0,~1 }
+      } ,
+    sectionpagestyle   .initial:n  = 0 ,
+    mathfont           .str_set:N  = \l__spbeamer_mathfont_str ,
+    mathfont           .initial:n  = undefined ,
+    colorlinks         .bool_set:N = \l__spbeamer_colorlinks_bool ,
+    colorlinks         .initial:n  = true ,
+    % Bibliography
+    ref                .str_set:N  = \l__spbeamer_ref_str ,
+    ref                .initial:n  = ref ,
+    bibstyle           .str_set:N  = \l__spbeamer_bibstyle_str ,
+    bibstyle           .initial:n  = undefined ,
+    nocite             .bool_set:N = \l__spbeamer_nocite_bool ,
+    nocite             .initial:n  = true ,
+  }
+\ProcessKeyOptions
+
+\prg_new_conditional:Npnn \__spbeamer_if_cn: { T , F , TF }
+  {
+    \str_if_eq:VnTF \l__spbeamer_lang_str { cn }
+      { \prg_return_true: } { \prg_return_false: }
+  }
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% Base class
+%%% ------------------------------------------------------------------ %%%
+
+\LoadClass [ aspectratio = 43 ] { beamer }
+
+\setlength \parskip { 15pt }
+
+% Only report boxes that are visibly bad.
+\int_set:Nn \tex_hbadness:D { 10000 }
+\int_set:Nn \tex_vbadness:D { 10000 }
+\dim_set:Nn \tex_hfuzz:D { 5pt }
+\dim_set:Nn \tex_vfuzz:D { 5pt }
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% Packages
+%%% ------------------------------------------------------------------ %%%
+
+% Mathematics, physics and chemistry
+\PassOptionsToPackage { version = 4 } { mhchem }
+\RequirePackage { amsmath , amssymb , amsthm , amsfonts , mathtools }
+\RequirePackage { esint , yhmath , cancel , tensor , physics }
+\RequirePackage { mhchem , chemfig }
+
+% Colours, graphics and tables
+\RequirePackage { xcolor , xkcdcolors , graphicx , pgfplots }
+\RequirePackage { tabularx , float , cuted }
+\RequirePackage { tikz , tikz-cd , circuitikz }
+\RequirePackage { array , pdfpages , tcolorbox }
+
+% Text utilities
+\RequirePackage { lipsum , fancyvrb , refcount , multicol , etoolbox }
+\RequirePackage { hyperref }
+
+% Chinese typesetting
+\__spbeamer_if_cn:T
+  {
+    \sys_if_engine_xetex:TF
+      { \RequirePackage { xeCJK } }
+      { \RequirePackage { ctex } }
+  }
+
+% TikZ reads its libraries with the current category codes.
+\ExplSyntaxOff
+\pgfplotsset{compat = 1.18}
+\usetikzlibrary{
+  arrows, arrows.meta, backgrounds, bending, calc, decorations.markings,
+  patterns, positioning, shapes, shapes.geometric, tikzmark
 }
-\DeclareBoolOption[true]{colorlinks}
-\DeclareBoolOption[true]{nocite}
-\DeclareStringOption[0]{style}
-\DeclareStringOption[en]{lang}
-\DeclareStringOption[ref]{ref}
-\DeclareStringOption[undefined]{bibstyle}
-\DeclareStringOption[Here is title]{title}
-\DeclareStringOption{subtitle}
-\DeclareStringOption[author]{author}
-\DeclareStringOption[\@sp@author]{authorinshort}
-\DeclareStringOption[affiliation]{affiliation}
-\DeclareStringOption[\@sp@affiliation]{affiliationinshort}
-\DeclareStringOption[\today]{date}
-\DeclareStringOption[undefined]{mathfont}
-\DeclareStringOption[0]{sectionpagestyle}
-\ProcessKeyvalOptions*
-\relax
+\ExplSyntaxOn
 
 
-\LoadClass[aspectratio=43]{beamer}
-\setbeamertemplate{caption}[numbered]
-\setbeamertemplate{frametitle continuation}{}
-\renewcommand{\thefootnote}{\arabic{footnote}}
-\renewcommand{\thempfootnote}{\arabic{mpfootnote}}
-\setlength{\parskip}{15pt}
+%%% ------------------------------------------------------------------ %%%
+%%% Fonts
+%%% ------------------------------------------------------------------ %%%
+
+% Some font packages insist on defining these commands themselves.
+\cs_new_protected:Npn \__spbeamer_load_mathfont:nn #1#2
+  {
+    \clist_map_inline:nn {#1} { \cs_set_eq:NN ##1 \scan_stop: }
+    \RequirePackage {#2}
+  }
+
+% The summation sign of newtxmath is replaced by the Computer Modern one.
+\cs_new_protected:Npn \__spbeamer_restore_sum:
+  {
+    \DeclareSymbolFont { orilargesymbols } { OMX } { cmex } { m } { n }
+    \DeclareMathSymbol { \orisum } { \mathop } { orilargesymbols } { "50 }
+    \cs_set_eq:NN \sum \orisum
+  }
+
+\str_case:VnF \l__spbeamer_mathfont_str
+  {
+    { undefined } { }
+    { palatino  }
+      { \__spbeamer_load_mathfont:nn { \mathscr , \widering } { newpxmath } }
+    { fourier   } { \__spbeamer_load_mathfont:nn { \widering } { fourier } }
+    { fouriernc } { \__spbeamer_load_mathfont:nn { \widering } { fouriernc } }
+    { times     }
+      {
+        \__spbeamer_load_mathfont:nn { \widering } { newtxmath }
+        \__spbeamer_restore_sum:
+      }
+    { newtx     }
+      { \__spbeamer_load_mathfont:nn { \widering } { newtxmath , newtxtext } }
+    { euler     } { \__spbeamer_load_mathfont:nn { \widering } { eulerpx } }
+    { arev      } { \__spbeamer_load_mathfont:nn { } { arev } }
+    { design    } { \__spbeamer_load_mathfont:nn { } { mathdesign } }
+    { cmbridge  } { \__spbeamer_load_mathfont:nn { } { cmbright } }
+    { k         } { \__spbeamer_load_mathfont:nn { } { kmath } }
+    { ptmx      }
+      {
+        \__spbeamer_load_mathfont:nn { } { mathptmx , bm }
+        \cs_set_eq:NN \boldsymbol \bm
+      }
+  }
+  {
+    \msg_error:nneee { spBeamer } { unknown-choice }
+      { mathfont } { \l__spbeamer_mathfont_str }
+      {
+        palatino,~fourier,~fouriernc,~times,~newtx,~euler,~arev,~
+        design,~cmbridge,~k,~ptmx
+      }
+  }
+
+% Switch to the main (Song) Chinese typeface.
+\__spbeamer_if_cn:T
+  { \NewDocumentCommand \song { } { \CJKfamily { \CJKrmdefault } } }
 
 
-\newcommand{\spTitle}[1]{\def\@sp@title{#1}}
-\newcommand{\spSubtitle}[1]{\def\@sp@subtitle{#1}}
-\newcommand{\spAuthor}[2][\@sp@author]{\def\@sp@author{#2}\def\@sp@authorinshort{#1}}
-  \newcommand{\spAffiliation}[2][\@sp@affiliation]{\def\@sp@affiliation{#2}\def\@sp@affiliationinshort{#1}}
-\newcommand{\spDate}[1]{\def\@sp@date{#1}}
+%%% ------------------------------------------------------------------ %%%
+%%% Bibliography
+%%% ------------------------------------------------------------------ %%%
 
+\str_if_eq:VnT \l__spbeamer_bibstyle_str { undefined }
+  {
+    \str_set:Ne \l__spbeamer_bibstyle_str
+      { \__spbeamer_if_cn:TF { gb7714-2015 } { ieee } }
+  }
 
-\PassOptionsToPackage{version=4}{mhchem}
-\RequirePackage{amsmath, amssymb, amsthm, amsfonts, mathtools, esint, yhmath, cancel, tensor, physics, mhchem, chemfig, xcolor, xkcdcolors, graphicx, pgfplots, tabularx, float, cuted, tikz, tikz-cd, circuitikz, array, pdfpages, lipsum, fancyvrb, refcount, multicol, hyperref}
-\pgfplotsset{compat=1.18}
-\IfStrEq{\@sp@lang}{cn}{%
-    \ifxetex\RequirePackage{xeCJK}\fi
-    \ifpdf\RequirePackage{ctex}\fi
-}{\relax}
-\newcommand{\song}{\CJKfamily{song}}
-\usetikzlibrary{backgrounds, tikzmark, decorations.markings, arrows, arrows.meta, shapes, calc, patterns, bending, positioning, shapes.geometric}
-\IfStrEqCase{\@sp@mathfont}{%
-    {undefined}       {\relax}
-    {palatino}        {\let\mathscr\relax\let\widering\relax\RequirePackage{newpxmath}}
-    {fourier}         {\let\widering\relax\RequirePackage{fourier}}
-    {fouriernc}       {\let\widering\relax\RequirePackage{fouriernc}}
-    {times}           {\let\widering\relax\RequirePackage{newtxmath}\DeclareSymbolFont{orilargesymbols}{OMX}{cmex}{m}{n}\DeclareMathSymbol{\orisum}{\mathop}{orilargesymbols}{"50}\renewcommand\sum\orisum}
-    {arev}            {\RequirePackage{arev}}
-    {design}          {\RequirePackage{mathdesign}}
-    {cmbridge}        {\RequirePackage{cmbright}}
-    {k}               {\RequirePackage{kmath}}
-    {ptmx}            {\RequirePackage{mathptmx, bm}\let\boldsymbol\bm}
-    {euler}           {\let\widering\relax\RequirePackage{eulerpx}}
-    {newtx}           {\let\widering\relax\RequirePackage{newtxmath, newtxtext}}
-}[\PackageError{spArticle}{Math font \@sp@mathfont not found!}{Use other.}]
+\RequirePackage { xurl }
+\RequirePackage
+  [ backend = biber , sorting = none , style = \l__spbeamer_bibstyle_str ]
+  { biblatex }
+\RequirePackage { bookmark }
 
+% The extension of the database is optional.
+\str_if_eq:eeF { \str_range:Nnn \l__spbeamer_ref_str { -4 } { -1 } } { .bib }
+  { \str_put_right:Nn \l__spbeamer_ref_str { .bib } }
+\exp_args:NV \addbibresource \l__spbeamer_ref_str
 
-\IfStrEq{\@sp@bibstyle}{undefined}{%
-    \IfStrEq{\@sp@lang}{en}{%
-        \def\@sp@bibstyle{ieee}
-    }{%
-    \IfStrEq{\@sp@lang}{cn}{%
-        \def\@sp@bibstyle{gb7714-2015}
-    }{%
-    \PackageError{spBeamer}{Only Support en(English) and cn(Chinese)!}{Use en or cn instead.}
-}}}
-
-
-\RequirePackage{xurl}
-\RequirePackage[backend=biber, sorting=none, style=\@sp@bibstyle]{biblatex}
-\AtEndPreamble{%
-  \IfEndWith{\@sp@ref}{.bib}{%
-    \addbibresource{\@sp@ref}
-  }{%
-    \addbibresource{\@sp@ref.bib}
-}}
-\RequirePackage{bookmark}
-
-
-\makeatletter
+\ExplSyntaxOff
 \DeclareFieldFormat{url}{\url{#1}}
 \DeclareFieldFormat{doi}{%
   \ifhyperref
-    {\href{https://doi.org/#1}{DOI: \nolinkurl{#1}}}
-    {DOI: \nolinkurl{#1}}}
-\makeatother
-
-
-\useoutertheme{infolines}
-\useinnertheme{rectangles}
-\usefonttheme{professionalfonts}
-
-
-% BrowBlack and OrangeRed, style 0
-% orange #f28165
-% deepgray #303030
-% yellow #f0be52
-% lightorange #f19e58
-\definecolor{orange}{HTML}{f28165}
-\definecolor{deepgray}{HTML}{303030}
-\definecolor{yellow}{HTML}{f0be52}
-\definecolor{lightorange}{HTML}{f19e58}
-
-% White and Black, style 1
-% Balck #000000
-% White #FFFFFF
-% Gray #BEBEBE
-% DarkGray #4D4D4D
-\definecolor{Black}{HTML}{000000}
-\definecolor{White}{HTML}{FFFFFF}
-\definecolor{Gray}{HTML}{BEBEBE}
-\definecolor{DarkGray}{HTML}{4D4D4D}
-
-% LightGrayWhite and TealBlue, style 2
-% SlateGray #3E4E56
-% ReflectiveWhite #F7F7F7
-% TealBlue #2B6777
-% SeafoamGreen #588A8A
-\definecolor{SlateGray}{HTML}{3E4E56}
-\definecolor{ReflectiveWhite}{HTML}{F7F7F7}
-\definecolor{TealBlue}{HTML}{2B6777}
-\definecolor{SeafoamGreen}{HTML}{588A8A}
-
-% White and Deep Green, style 3
-% OliveGreen #556B2F
-% ReflectiveWhite #F7F7F7
-% FruitOrange #E85D04
-% LightGreen #82C91E
-\definecolor{OliveGreen}{HTML}{556B2F}
-\definecolor{ReflectiveWhite}{HTML}{F7F7F7}
-\definecolor{FruitOrange}{HTML}{E85D04}
-\definecolor{LightGreen}{HTML}{82C91E}
-
-% SoleGray and Gold, style 4
-% SoleGray #494949
-% EmphaGold #E6B878
-% LightGold #FEFCCD
-% Bronze #B87333
-\definecolor{SoleGray}{HTML}{494949}
-\definecolor{EmphaGold}{HTML}{E6B878}
-\definecolor{LightGold}{HTML}{FEFCCD}
-\definecolor{Bronze}{HTML}{B87333}
-
-% Catppuccin Lavender
-% Lavender #CBA6F7
-% DarkPurple #1E1E2E
-% Iris #B4BEFE
-% SoftPurple #F2CDFF
-\definecolor{Lavender}{HTML}{CBA6F7}
-\definecolor{DarkPurple}{HTML}{1E1E2E}
-\definecolor{Iris}{HTML}{B4BEFE}
-\definecolor{SoftPurple}{HTML}{F2CDFF}
-
-
-\makeatletter
-\ifcase\@sp@style
-  \colorlet{primary}{orange}
-  \colorlet{secondary}{deepgray}
-  \colorlet{blue}{yellow}
-  \colorlet{accent}{lightorange}
-  \setbeamercolor{normal text}{bg=secondary,fg=white}
-\or
-  \colorlet{primary}{Black}
-  \colorlet{secondary}{White}
-  \colorlet{blue}{Gray}
-  \colorlet{accent}{DarkGray}
-  \setbeamercolor{normal text}{bg=secondary,fg=black}
-\or
-  \colorlet{primary}{SlateGray}
-  \colorlet{secondary}{ReflectiveWhite}
-  \colorlet{blue}{TealBlue}
-  \colorlet{accent}{SeafoamGreen}
-  \setbeamercolor{normal text}{bg=secondary,fg=black}
-\or
-  \colorlet{primary}{OliveGreen}
-  \colorlet{secondary}{ReflectiveWhite}
-  \colorlet{blue}{FruitOrange}
-  \colorlet{accent}{LightGreen}
-  \setbeamercolor{normal text}{bg=secondary,fg=black}
-\or
-  \colorlet{primary}{EmphaGold}
-  \colorlet{secondary}{SoleGray}
-  \colorlet{blue}{LightGold}
-  \colorlet{accent}{Bronze}
-  \setbeamercolor{normal text}{bg=secondary,fg=white}
-  % \setbeamercolor{math text}{bg=secondary,fg=LightGold}
-\or
-  \colorlet{primary}{Lavender}
-  \colorlet{secondary}{DarkPurple}
-  \colorlet{highlight}{Iris}
-  \colorlet{accent}{SoftPurple}
-  \setbeamercolor{normal text}{bg=secondary,fg=white}
-\else
-  \PackageError{spBeamer}{Style index number exceed!}{Choose a smaller int number, 0 default.}
-\fi
-\makeatother
-
-
-\makeatletter
-\newcommand{\mybox}[1]{%
-  \setbox0=\hbox{#1}%
-  \setlength{\@tempdima}{\dimexpr\wd0+13pt}%
-  \begin{tcolorbox}[colback=primary,colframe=primary,boxrule=0.5pt,arc=4pt,
-      left=6pt,right=6pt,top=6pt,bottom=6pt,boxsep=0pt,width=\@tempdima]
-    \textcolor{white}{#1}
-  \end{tcolorbox}
+    {\href{https://doi.org/#1}{DOI: \nolinkurl{#1}}}%
+    {DOI: \nolinkurl{#1}}%
 }
-\makeatother
+\ExplSyntaxOn
 
 
-\usecolortheme[named=primary]{structure}
-\usecolortheme{sidebartab}
-\usecolortheme{orchid}
-\usecolortheme{whale}
+%%% ------------------------------------------------------------------ %%%
+%%% Colours
+%%% ------------------------------------------------------------------ %%%
 
-\setbeamercolor{alerted text}{fg=blue}
-\setbeamercolor{block title alerted}{bg=alerted text.fg!90!black}
-\setbeamercolor{block title example}{bg=accent!60!black}
-\setbeamercolor{background canvas}{bg=secondary}
+% Style 0: brown-black and orange-red
+\definecolor { orange          } { HTML } { F28165 }
+\definecolor { deepgray        } { HTML } { 303030 }
+\definecolor { yellow          } { HTML } { F0BE52 }
+\definecolor { lightorange     } { HTML } { F19E58 }
 
+% Style 1: white and black
+\definecolor { Black           } { HTML } { 000000 }
+\definecolor { White           } { HTML } { FFFFFF }
+\definecolor { Gray            } { HTML } { BEBEBE }
+\definecolor { DarkGray        } { HTML } { 4D4D4D }
 
-\setbeamertemplate{footline}{%
-  \leavevmode
-  \hbox{%
-    \begin{beamercolorbox}[wd=0.5\paperwidth,ht=2.25ex,dp=1ex,center]{author in head/foot}
-      \usebeamerfont{author in head/foot}\insertshortauthor~~(\insertshortinstitute)
-    \end{beamercolorbox}%
-    \begin{beamercolorbox}[wd=0.5\paperwidth,ht=2.25ex,dp=1ex,right]{date in head/foot}
-      \usebeamerfont{date in head/foot}\insertframenumber{} / \inserttotalframenumber\hspace{2ex}
-    \end{beamercolorbox}
+% Style 2: light grey and teal
+\definecolor { SlateGray       } { HTML } { 3E4E56 }
+\definecolor { ReflectiveWhite } { HTML } { F7F7F7 }
+\definecolor { TealBlue        } { HTML } { 2B6777 }
+\definecolor { SeafoamGreen    } { HTML } { 588A8A }
+
+% Style 3: white and deep green
+\definecolor { OliveGreen      } { HTML } { 556B2F }
+\definecolor { FruitOrange     } { HTML } { E85D04 }
+\definecolor { LightGreen      } { HTML } { 82C91E }
+
+% Style 4: grey and gold
+\definecolor { SoleGray        } { HTML } { 494949 }
+\definecolor { EmphaGold       } { HTML } { E6B878 }
+\definecolor { LightGold       } { HTML } { FEFCCD }
+\definecolor { Bronze          } { HTML } { B87333 }
+
+% Style 5: Catppuccin lavender
+\definecolor { Lavender        } { HTML } { CBA6F7 }
+\definecolor { DarkPurple      } { HTML } { 1E1E2E }
+\definecolor { Iris            } { HTML } { B4BEFE }
+\definecolor { SoftPurple      } { HTML } { F2CDFF }
+
+% #1: structure  #2: background  #3: highlight  #4: accent  #5: text
+\cs_new_protected:Npn \__spbeamer_set_palette:nnnnn #1#2#3#4#5
+  {
+    \colorlet { primary   } {#1}
+    \colorlet { secondary } {#2}
+    \colorlet { blue      } {#3}
+    \colorlet { accent    } {#4}
+    \setbeamercolor { normal~text } { bg = secondary , fg = #5 }
   }
-  \vskip0pt
-}
 
-
-\setbeamertemplate{blocks}[rectangle]
-\setbeamercovered{dynamic}
-
-
-\setbeamertemplate{section page}{%
-  \begin{centering}
-    \begin{beamercolorbox}[sep=27pt,center]{part title}
-      \usebeamerfont{section title}\insertsection\par
-      \usebeamerfont{subsection title}\insertsubsection\par
-    \end{beamercolorbox}
-  \end{centering}
-}
-
-
-\makeatletter
-\AtEndPreamble{%
-  \IfStrEq{\@sp@lang}{cn}{\hypersetup{CJKbookmarks=true}}{\hypersetup{CJKbookmarks=false}}
-  \hypersetup{%
-      % pdfpagelabels = true,
-      breaklinks = true,
-      unicode = true,
-      pdfauthor = {\@sp@author},
-      pdftitle = {\@sp@title},
-      pdfkeywords = {spArticle},
-      % bookmarks = true,
-      bookmarksopen = true,
-      colorlinks = true,
-      linkcolor = .,
-      citecolor = accent,
-      urlcolor = accent,
-      filecolor = accent,
+\str_case:Vn \l__spbeamer_style_str
+  {
+    { 0 }
+      { \__spbeamer_set_palette:nnnnn { orange } { deepgray } { yellow } { lightorange } { white } }
+    { 1 }
+      { \__spbeamer_set_palette:nnnnn { Black } { White } { Gray } { DarkGray } { black } }
+    { 2 }
+      { \__spbeamer_set_palette:nnnnn { SlateGray } { ReflectiveWhite } { TealBlue } { SeafoamGreen } { black } }
+    { 3 }
+      { \__spbeamer_set_palette:nnnnn { OliveGreen } { ReflectiveWhite } { FruitOrange } { LightGreen } { black } }
+    { 4 }
+      { \__spbeamer_set_palette:nnnnn { EmphaGold } { SoleGray } { LightGold } { Bronze } { white } }
+    { 5 }
+      { \__spbeamer_set_palette:nnnnn { Lavender } { DarkPurple } { Iris } { SoftPurple } { white } }
   }
-  \title{\bfseries\@sp@title}
-  \subtitle{\@sp@subtitle}
-  \author[\@sp@authorinshort]{\bfseries\@sp@author}
-  \institute[\textit{\@sp@affiliationinshort}]{\textit{\@sp@affiliation}}
-  \date{\@sp@date}
-  \hbadness=10000
-  \hfuzz=5pt
-  \vbadness=10000
-  \vfuzz=5pt
-  \IfStrEq{\@sp@lang}{cn}{%
-    \def\sp@tocname{目录}
-  }{%
-    \def\sp@tocname{Content}
-}}
-\makeatother
 
 
-\makeatletter
-    \AddToHook{begindocument/end}{%
-      \frame{\titlepage}
-      \begin{frame}[label=content]{\IfStrEq{\@sp@lang}{en}{Summary}{\IfStrEq{\@sp@lang}{cn}{目录}{Summary}}}
-        \hypertarget{toc}{}
-        \begin{multicols}{2}
-          \tableofcontents
-        \end{multicols}
-      \end{frame}
-      \bookmark[dest=toc,level=2]{\sp@tocname}
-    }
-\makeatother
+%%% ------------------------------------------------------------------ %%%
+%%% Themes and templates
+%%% ------------------------------------------------------------------ %%%
 
+\useoutertheme { infolines }
+\useinnertheme { rectangles }
+\usefonttheme { professionalfonts }
+\usecolortheme [ named = primary ] { structure }
+\usecolortheme { sidebartab }
+\usecolortheme { orchid }
+\usecolortheme { whale }
 
-\setbeamertemplate{navigation symbols}{%
-  \insertslidenavigationsymbol
-  \insertframenavigationsymbol
-  \insertsubsectionnavigationsymbol
-  \insertsectionnavigationsymbol
-  % \insertbackfindforwardnavigationsymbol
-  \hyperlink{content}{\insertdocnavigationsymbol}
-}
+\setbeamercolor { alerted~text        } { fg = blue }
+\setbeamercolor { block~title~alerted } { bg = alerted~text.fg!90!black }
+\setbeamercolor { block~title~example } { bg = accent!60!black }
+\setbeamercolor { background~canvas   } { bg = secondary }
 
+\setbeamerfont { title            } { series = \bfseries }
+\setbeamerfont { author           } { series = \bfseries }
+\setbeamerfont { institute        } { shape  = \itshape }
+\setbeamerfont { section~title    } { series = \mdseries }
+\setbeamerfont { subsection~title } { series = \mdseries }
 
-\makeatletter
-\patchcmd{\beamer@continueautobreak}{\frametitle}{\beamer@gobbleoptional}{}{\errmessage{failed to patch}}
-\patchcmd{\beamer@continueautobreak}{\framesubtitle}{\beamer@gobbleoptional}{}{\errmessage{failed to patch}}
-\AtEndDocument{%
-    \begin{frame}[allowframebreaks, plain]
-      \frametitle{\ifnum\insertcontinuationcount=1 \IfStrEq{\@sp@lang}{en}{References}{\IfStrEq{\@sp@lang}{cn}{参考文献}{References}}\else\relax\fi}
-      \if@sp@nocite\nocite{*}\fi
-      \IfStrEq{\@sp@lang}{en}{%
-        \printbibliography
-      }{%
-        \IfStrEq{\@sp@lang}{cn}{%
-        \printbibliography[title=参考文献]
-      }{%
-        \PackageError{spArticle}{Only Support en(English) and cn(Chinese)!}{Use en or cn instead.}
-      }}
-    \end{frame}
+\setbeamercovered { dynamic }
+\setbeamertemplate { blocks } [ rectangle ]
+\setbeamertemplate { caption } [ numbered ]
+\setbeamertemplate { frametitle~continuation } { }
+\cs_set:Npn \thefootnote   { \arabic { footnote } }
+\cs_set:Npn \thempfootnote { \arabic { mpfootnote } }
 
-  \begin{frame}[plain]{}
-    \centering
-        \Huge\bfseries
-    \textcolor{primary}{The End}
-  \end{frame}
-}
-\makeatother
-
-
-\newif\ifbibsection
-\bibsectionfalse
-\makeatletter
-\ifcase\@sp@sectionpagestyle
-  \AtBeginSection[]{%
-    \ifbibsection
-      \relax
-    \else
-        \frame{\sectionpage}
-    \fi
+\setbeamertemplate { footline }
+  {
+    \leavevmode
+    \hbox:n
+      {
+        \begin { beamercolorbox }
+          [ wd = 0.5\paperwidth , ht = 2.25ex , dp = 1ex , center ]
+          { author~in~head/foot }
+          \usebeamerfont { author~in~head/foot }
+          \insertshortauthor \nobreakspace \nobreakspace
+          ( \textit { \insertshortinstitute } )
+        \end { beamercolorbox }
+        \begin { beamercolorbox }
+          [ wd = 0.5\paperwidth , ht = 2.25ex , dp = 1ex , right ]
+          { date~in~head/foot }
+          \usebeamerfont { date~in~head/foot }
+          \insertframenumber { } ~ / ~ \inserttotalframenumber \hspace* { 2ex }
+        \end { beamercolorbox }
+      }
+    \skip_vertical:n { 0pt }
   }
-  \AtBeginSubsection[]{%
-    \ifbibsection
-      \relax
-    \else
-        \frame{\subsectionpage}
-    \fi
+
+\setbeamertemplate { navigation~symbols }
+  {
+    \insertslidenavigationsymbol
+    \insertframenavigationsymbol
+    \insertsubsectionnavigationsymbol
+    \insertsectionnavigationsymbol
+    \hyperlink { content } { \insertdocnavigationsymbol }
   }
-\or
-  \setbeamertemplate{section in toc shaded}[default][50]
-  \setbeamertemplate{subsection in toc shaded}[default][30]
-  \setbeamertemplate{subsubsection in toc shaded}[default][15]
-  \AtBeginSection[]{%
-    \ifbibsection
-      \relax
-    \else
-        \frame{\sectionpage}
-    \fi
-  }
-  \AtBeginSubsection[]{%
-    \begin{frame}{\IfStrEq{\@sp@lang}{en}{Summary}{\IfStrEq{\@sp@lang}{cn}{目录}{Summary}}}
-      \begin{multicols}{2}
-        \tableofcontents[
-          sectionstyle=show/shaded,
-          subsectionstyle=show/shaded/shaded,
-          subsubsectionstyle=show/show/shaded/shaded
-        ]
-      \end{multicols}
-    \end{frame}
-  }
-\else
-    \PackageError{spBeamer}{Section Page Style Index Error!}{Use sectionpagestyle=0 as default.}
-\fi
-\makeatother
-\AtBeginEnvironment{bibliography}{%
-  \bibsectiontrue
-}
-\AtEndEnvironment{bibliography}{%
-  \bibsectionfalse
-}
 
 
-\newcommand{\hlmath}[2]{\colorbox{#1!17}{$\displaystyle #2$}}
-\newcommand{\hltext}[2]{\colorbox{#1!17}{#2}}
-\newcommand{\mathcalbf}[1]{\boldsymbol{\mathcal{#1}}}
+%%% ------------------------------------------------------------------ %%%
+%%% Section pages
+%%% ------------------------------------------------------------------ %%%
+
+\setbeamertemplate { section~page }
+  {
+    \begin { centering }
+      \begin { beamercolorbox } [ sep = 27pt , center ] { part~title }
+        \usebeamerfont { section~title } \insertsection \par
+        \usebeamerfont { subsection~title } \insertsubsection \par
+      \end { beamercolorbox }
+    \end { centering }
+  }
+
+\AtBeginSection [ ] { \frame { \sectionpage } }
+
+\str_case:Vn \l__spbeamer_section_style_str
+  {
+    % A separate page announces every subsection.
+    { 0 }
+      { \AtBeginSubsection [ ] { \frame { \subsectionpage } } }
+    % The table of contents is repeated with the current position highlighted.
+    { 1 }
+      {
+        \setbeamertemplate { section~in~toc~shaded } [ default ] [ 50 ]
+        \setbeamertemplate { subsection~in~toc~shaded } [ default ] [ 30 ]
+        \setbeamertemplate { subsubsection~in~toc~shaded } [ default ] [ 15 ]
+        \AtBeginSubsection [ ]
+          {
+            \begin { frame } { \l__spbeamer_toc_name_tl }
+              \begin { multicols } { 2 }
+                \tableofcontents
+                  [
+                    sectionstyle       = show/shaded ,
+                    subsectionstyle    = show/shaded/shaded ,
+                    subsubsectionstyle = show/show/shaded/shaded
+                  ]
+              \end { multicols }
+            \end { frame }
+          }
+      }
+  }
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% Hyperlinks and PDF metadata
+%%% ------------------------------------------------------------------ %%%
+
+% beamer itself derives the PDF title and author from \title and \author.
+\hypersetup
+  {
+    breaklinks    = true ,
+    pdfkeywords   = { spBeamer } ,
+    bookmarksopen = true
+  }
+
+\bool_if:NTF \l__spbeamer_colorlinks_bool
+  {
+    \hypersetup
+      {
+        colorlinks = true ,
+        linkcolor  = . ,
+        citecolor  = accent ,
+        urlcolor   = accent ,
+        filecolor  = accent
+      }
+  }
+  { \hypersetup { hidelinks } }
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% Title page and table of contents
+%%% ------------------------------------------------------------------ %%%
+
+\tl_new:N \l__spbeamer_toc_name_tl
+\tl_new:N \l__spbeamer_bib_name_tl
+\__spbeamer_if_cn:TF
+  {
+    \tl_set:Nn \l__spbeamer_toc_name_tl { 目录 }
+    \tl_set:Nn \l__spbeamer_bib_name_tl { 参考文献 }
+    \tl_set:Nn \figurename { 图 }
+    \tl_set:Nn \tablename  { 表 }
+  }
+  {
+    \tl_set:Nn \l__spbeamer_toc_name_tl { Contents }
+    \tl_set:Nn \l__spbeamer_bib_name_tl { References }
+  }
+
+% \title, \subtitle, \author, \institute and \date are the beamer commands;
+% the class options merely provide their initial values.
+\tl_if_empty:NT \l__spbeamer_author_short_tl
+  { \tl_set_eq:NN \l__spbeamer_author_short_tl \l__spbeamer_author_tl }
+\tl_if_empty:NT \l__spbeamer_affiliation_short_tl
+  { \tl_set_eq:NN \l__spbeamer_affiliation_short_tl \l__spbeamer_affiliation_tl }
+
+\cs_new_protected:Npn \__spbeamer_set_info:Nnn #1#2#3 { #1 [ {#2} ] {#3} }
+\cs_generate_variant:Nn \__spbeamer_set_info:Nnn { NVV }
+
+\exp_args:NV \title    \l__spbeamer_title_tl
+\exp_args:NV \subtitle \l__spbeamer_subtitle_tl
+\exp_args:NV \date     \l__spbeamer_date_tl
+\__spbeamer_set_info:NVV \author
+  \l__spbeamer_author_short_tl \l__spbeamer_author_tl
+\__spbeamer_set_info:NVV \institute
+  \l__spbeamer_affiliation_short_tl \l__spbeamer_affiliation_tl
+
+% \affiliation is a synonym of \institute, shared by the classes of the bundle.
+\NewCommandCopy \affiliation \institute
+
+\hook_gput_code:nnn { begindocument / end } { . }
+  {
+    \frame { \titlepage }
+    \begin { frame } [ label = content ] { \l__spbeamer_toc_name_tl }
+      \hypertarget { toc } { }
+      \begin { multicols } { 2 }
+        \tableofcontents
+      \end { multicols }
+    \end { frame }
+    \bookmark [ dest = toc , level = 2 ] { \l__spbeamer_toc_name_tl }
+    \cs_gset_protected:Npn \maketitle
+      { \msg_warning:nn { spBeamer } { maketitle-ignored } }
+  }
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% Closing frames
+%%% ------------------------------------------------------------------ %%%
+
+% Do not repeat the frame title when a frame is broken automatically.
+\cs_new_protected:Npn \__spbeamer_gobble_in_autobreak:N #1
+  {
+    \patchcmd \beamer@continueautobreak {#1} { \beamer@gobbleoptional }
+      { }
+      { \msg_error:nnn { spBeamer } { patch-failed } { beamer@continueautobreak } }
+  }
+\__spbeamer_gobble_in_autobreak:N \frametitle
+\__spbeamer_gobble_in_autobreak:N \framesubtitle
+
+\hook_gput_code:nnn { enddocument } { . }
+  {
+    \begin { frame } [ allowframebreaks , plain ]
+      \frametitle
+        {
+          \int_compare:nNnT { \insertcontinuationcount } = { 1 }
+            { \l__spbeamer_bib_name_tl }
+        }
+      \bool_if:NT \l__spbeamer_nocite_bool { \nocite { * } }
+      \printbibliography [ title = \l__spbeamer_bib_name_tl ]
+    \end { frame }
+    \begin { frame } [ plain ] { }
+      \centering
+      \Huge \bfseries
+      \textcolor { primary } { The~End }
+    \end { frame }
+  }
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% User commands
+%%% ------------------------------------------------------------------ %%%
+
+% \hlmath{<colour>}{<formula>} and \hltext{<colour>}{<text>}
+\NewDocumentCommand \hlmath { m m }
+  { \colorbox { #1!17!secondary } { $ \displaystyle #2 $ } }
+\NewDocumentCommand \hltext { m +m }
+  { \colorbox { #1!17!secondary } {#2} }
+
+% \mathcalbf{<symbols>}: bold calligraphic letters
+\NewDocumentCommand \mathcalbf { m } { \boldsymbol { \mathcal {#1} } }
+
+% \mybox{<text>}: rounded box in the primary colour, as wide as its contents
+\newtcbox { \mybox }
+  {
+    colback  = primary ,
+    colframe = primary ,
+    coltext  = white ,
+    boxrule  = 0.5pt ,
+    arc      = 4pt ,
+    boxsep   = 0pt ,
+    left     = 6pt ,
+    right    = 6pt ,
+    top      = 6pt ,
+    bottom   = 6pt
+  }
+
+\endinput

@@ -1,0 +1,263 @@
+% Contents of the spBeamer documentation, shared by en0.tex, ..., en5.tex.
+
+\title{The \texttt{spBeamer} Class}
+\author[SP]{Sweet Pastry}
+\affiliation[FDU]{Fudan University, Shanghai, China}
+\date{Version 2.0.0, \today}
+
+% Notation used in this document
+\newcommand{\cs}[1]{\texttt{\textbackslash#1}}
+\newcommand{\marg}[1]{\texttt{\{}\(\langle\)\textit{#1}\(\rangle\)\texttt{\}}}
+\newcommand{\oarg}[1]{\texttt{[}\(\langle\)\textit{#1}\(\rangle\)\texttt{]}}
+\newcommand{\swatch}[1]{\textcolor{#1}{\rule{2.2em}{1.4ex}}}
+\DefineVerbatimEnvironment{code}{Verbatim}{fontsize = \footnotesize}
+
+% A frame that may contain "\end{frame}" in verbatim material
+\newenvironment{codeframe}
+  {\begin{frame}[fragile, environment = codeframe]}
+  {\end{frame}}
+
+\begin{document}
+
+\section{Getting Started}
+
+\begin{frame}{What Is \texttt{spBeamer}?}
+  \texttt{spBeamer} is a \texttt{beamer} class that is ready to use:
+  \begin{itemize}
+    \item six colour styles, selected by a single option;
+    \item title page, table of contents, section pages, references and closing slide
+      are generated automatically;
+    \item packages for mathematics, physics, chemistry and diagrams are preloaded;
+    \item English and Chinese are supported.
+  \end{itemize}
+  Everything else is plain \texttt{beamer}, so its manual applies without changes.
+\end{frame}
+
+\begin{codeframe}{A First Presentation}
+\begin{code}
+\documentclass[style = 2, ref = myrefs]{spBeamer}
+
+\title{My Talk}
+\subtitle{An Optional Subtitle}
+\author[Me]{My Full Name}
+\affiliation[FDU]{Fudan University}
+
+\begin{document}
+  \section{Introduction}
+    \begin{frame}{A Slide}
+      Hello, world!
+    \end{frame}
+\end{document}
+\end{code}
+\end{codeframe}
+
+\begin{frame}[fragile]{Compilation}
+  Copy \texttt{spBeamer.cls} next to your \texttt{.tex} file and run
+\begin{code}
+xelatex talk
+biber   talk
+xelatex talk
+xelatex talk
+\end{code}
+  English slides also compile with \texttt{pdflatex}; Chinese slides require
+  \texttt{xelatex}.
+\end{frame}
+
+\section{Interface}
+
+\begin{frame}{Commands}
+  \small
+  Use these commands in the preamble:
+
+  \begin{tabular}{@{}ll@{}}
+    \cs{title}\marg{text}                    & title \\
+    \cs{subtitle}\marg{text}                 & subtitle, may be omitted \\
+    \cs{author}\oarg{short}\marg{name}       & author \\
+    \cs{affiliation}\oarg{short}\marg{text}  & affiliation \\
+    \cs{date}\marg{date}                     & date, \cs{today} by default
+  \end{tabular}
+
+  The \emph{short} forms are printed in the footline. If they are omitted, the full
+  text is used, which rarely fits. \cs{institute} is a synonym of \cs{affiliation}.
+\end{frame}
+
+\begin{frame}{Class Options}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}llX@{}}
+    \textbf{Option} & \textbf{Default} & \textbf{Description} \\[2pt]
+    \texttt{lang} & \texttt{en} & language, \texttt{en} or \texttt{cn} \\
+    \texttt{style} & \texttt{0} & colour style, \texttt{0} to \texttt{5} \\
+    \texttt{sectionpagestyle} & \texttt{0}
+      & before a subsection, print its title (\texttt{0}) or the table of contents
+        with the current position highlighted (\texttt{1}) \\
+    \texttt{mathfont} & ---
+      & font for mathematics, e.g.\ \texttt{palatino}, \texttt{times} or
+        \texttt{euler} \\
+    \texttt{colorlinks} & \texttt{true} & print links in colour \\
+    \texttt{ref} & \texttt{ref} & bibliography database \\
+    \texttt{bibstyle} & \texttt{ieee}
+      & style of \texttt{biblatex}; \texttt{gb7714-2015} if \texttt{lang = cn} \\
+    \texttt{nocite} & \texttt{true} & print entries that are not cited, too
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{Colours}
+  Every style defines the same names, so slides that use them keep working when
+  the style changes:
+
+  \begin{tabular}{@{}lll@{}}
+    \swatch{primary}   & \texttt{primary}   & frame titles, structure \\
+    \swatch{blue}      & \texttt{blue}      & highlighted text, \cs{alert} \\
+    \swatch{accent}    & \texttt{accent}    & links and citations \\
+    \fcolorbox{primary}{secondary}{\rule{0pt}{0.8ex}\hspace{1.6em}}
+                       & \texttt{secondary} & background
+  \end{tabular}
+
+  Note that \texttt{blue} is redefined on purpose: a figure drawn in blue adapts to
+  the style.
+\end{frame}
+
+\begin{frame}{Upgrading from Version 1}
+  Since version 2.0.0 the class uses the standard names:
+
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Version 1}   & \textbf{Version 2} \\[2pt]
+    \cs{spTitle}         & \cs{title} \\
+    \cs{spSubtitle}      & \cs{subtitle} \\
+    \cs{spAuthor}        & \cs{author} \\
+    \cs{spAffiliation}   & \cs{affiliation} or \cs{institute} \\
+    \cs{spDate}          & \cs{date}
+  \end{tabular}
+
+  The arguments and the class options have not changed.
+\end{frame}
+
+\section{Feature Gallery}
+
+\subsection{Text}
+
+\begin{frame}{Blocks}
+  \setlength{\parskip}{4pt}
+  \begin{block}{Block}
+    A block introduces a statement.
+  \end{block}
+  \begin{alertblock}{Alert block}
+    An alert block contains a warning, just like \alert{this text}.
+  \end{alertblock}
+  \begin{exampleblock}{Example block}
+    An example block illustrates it.
+  \end{exampleblock}
+  \begin{theorem}[Pythagoras]
+    In a right triangle, \(a^2 + b^2 = c^2\).
+  \end{theorem}
+\end{frame}
+
+\begin{frame}{Highlighting}
+  \begin{itemize}
+    \item \cs{hltext}\marg{colour}\marg{text} marks \hltext{primary}{a few words}.
+    \item \cs{hlmath}\marg{colour}\marg{formula} marks a part of a formula:
+      \[
+        E = \hlmath{primary}{m} c^2
+      \]
+    \item \cs{mathcalbf}\marg{letters} prints bold calligraphic letters:
+      \(\mathcal{H}\), \(\mathcalbf{H}\).
+    \item \cs{mybox}\marg{text} prints a rounded box: \mybox{Remember this!}
+  \end{itemize}
+\end{frame}
+
+\subsection{Science}
+
+\begin{frame}{Mathematics}
+  \begin{equation}
+    \braket{x_f, t_f}{x_i, t_i}
+    = \int \mathcal{D}[x(t)] \, \exp\biggl(\frac{i}{\hbar} S[x(t)]\biggr)
+  \end{equation}
+  \begin{equation}
+    \gamma_{\mathrm{Berry}}
+    = i \oint_{C}
+      \mel{\psi(\lambda)}{\boldsymbol{\nabla}_{\lambda}}{\psi(\lambda)}
+      \cdot \mathrm{d}\lambda
+  \end{equation}
+\end{frame}
+
+\begin{frame}[fragile]{Commutative Diagrams: \texttt{tikz-cd}}
+  \begin{center}
+    \begin{tikzcd}[column sep = tiny]
+      & \pi_1(U_1) \ar[dr] \ar[drr, "j_1", bend left = 20] & &[1.5em] \\
+      \pi_1(U_1 \cap U_2) \ar[ur, "i_1"] \ar[dr, "i_2"'] &
+      & \pi_1(U_1) \ast_{\pi_1(U_1 \cap U_2)} \pi_1(U_2) \ar[r, dashed, "\simeq"]
+      & \pi_1(X) \\
+      & \pi_1(U_2) \ar[ur] \ar[urr, "j_2"', bend right = 20] & &
+    \end{tikzcd}
+
+    The theorem of Seifert and van Kampen
+  \end{center}
+\end{frame}
+
+\begin{frame}{Plots and Circuits}
+  \begin{columns}
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+            width = 6cm, height = 5cm, axis lines = middle,
+            xlabel = {\(x\)}, ticks = none, samples = 80, no markers, thick,
+            ymin = -1.3, ymax = 1.4, xmin = 0, xmax = 13
+          ]
+          \addplot[primary, domain = 0:12] {exp(-x/5) * cos(deg(2*x))};
+          \addplot[blue, dashed, domain = 0:12] {exp(-x/5)};
+          \addplot[blue, dashed, domain = 0:12] {-exp(-x/5)};
+        \end{axis}
+      \end{tikzpicture}
+
+      \texttt{pgfplots}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{circuitikz}[european, scale = 0.75, transform shape]
+        \draw (0,0) node[above] {\(v_i\)} to[short, o-] ++(1,0)
+          node[op amp, noinv input up, anchor = +] (OA) {}
+          (OA.-) -- ++(0,-1) coordinate (FB)
+          to[R = \(R_1\)] ++(0,-2) node[ground] {}
+          (FB) to[R = \(R_2\), *-] (FB -| OA.out) -- (OA.out)
+          to[short, *-o] ++(1,0) node[above] {\(v_o\)};
+      \end{circuitikz}
+
+      \texttt{circuitikz}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Chemistry: \texttt{mhchem} and \texttt{chemfig}}
+  \begin{gather*}
+    \ce{SO4^2- + Ba^2+ -> BaSO4 v} \\
+    \ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-}
+  \end{gather*}
+  \begin{center}
+    \setchemfig{atom sep = 2.2em}
+    \chemfig{%
+      OH-[@{l, .75}]P(=[2, .6]O)(-[6, .6]OH)-[,0.6]O-[@{r, .25}:-30]-[:25,1.176]O
+      (
+        -[:-25,1.176](-[2, .75]N([::-18]
+          *5([,.75]-(*6(-N=-N=(-[2, 0.5]NH_2)-=))--N=-)))
+        <[:-135,0.8](-[6, .75]OH)
+        -[180,,,,line width = 4.8pt, shorten <= -2.2pt, shorten >= -2.2pt]
+          (-[6, .75]OH)
+        >[:135,0.8]
+      )
+    }
+    \polymerdelim[height = 20pt, depth = 20pt, indice = \!\!3]{l}{r}
+  \end{center}
+\end{frame}
+
+\section{Acknowledgements}
+
+\begin{frame}{Acknowledgements}
+  This class started as a revision of the
+  \href{https://www.overleaf.com/latex/templates/dead-physicists-society-presentation-template/zqmtrkmgxzqz}
+  {presentation template} of the
+  \href{https://lambdadps.github.io/}{Dead Physicists Society}~\cite{deadPhy}. Many
+  thanks to its authors!
+\end{frame}
+
+\end{document}

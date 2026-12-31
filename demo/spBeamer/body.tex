@@ -1,0 +1,127 @@
+% Slides shared by light.tex and dark.tex.
+
+\section{Motivation}
+
+\begin{frame}{The Extension Problem}
+  Let \(X\) be a real vector space, \(M \subset X\) a subspace and
+  \(f \colon M \to \mathbb{R}\) linear.
+  \begin{itemize}
+    \item<1-> A linear extension \(F \colon X \to \mathbb{R}\) always exists: complete a
+      basis of \(M\) to a basis of \(X\).
+    \item<2-> But is there an extension that is still \alert{bounded}?
+    \item<3-> The Hahn--Banach theorem says \emph{yes}, and even preserves the norm.
+  \end{itemize}
+\end{frame}
+
+\section{The Theorem}
+
+\subsection{Statement}
+
+\begin{frame}{Sublinear Functionals}
+  \begin{definition}
+    A map \(p \colon X \to \mathbb{R}\) is called \emph{sublinear} if, for all
+    \(x, y \in X\) and \(\lambda \geq 0\),
+    \[
+      p(x + y) \leq p(x) + p(y)
+      \quad\text{and}\quad
+      p(\lambda x) = \lambda \, p(x) .
+    \]
+  \end{definition}
+  \begin{example}
+    Every norm is sublinear, and so is \(p(x) = \max_i x_i\) on \(\mathbb{R}^n\).
+  \end{example}
+\end{frame}
+
+\begin{frame}{Hahn--Banach, Analytic Form}
+  \begin{theorem}[Hahn, Banach]
+    Let \(p \colon X \to \mathbb{R}\) be sublinear and \(f \colon M \to \mathbb{R}\)
+    linear with
+    \[
+      f(x) \leq p(x) \quad \text{for all } x \in M .
+    \]
+    Then there is a linear map \(F \colon X \to \mathbb{R}\) with
+    \[
+      F|_M = f
+      \quad\text{and}\quad
+      F(x) \leq p(x) \quad \text{for all } x \in X .
+    \]
+  \end{theorem}
+  See \cite{rudin1991functional, brezis2011functional} for complete proofs.
+\end{frame}
+
+\subsection{Proof}
+
+\begin{frame}{Step 1: One More Dimension}
+  Fix \(y \notin M\). Each extension to \(M \oplus \mathbb{R}y\) has the form
+  \[
+    F(x + \lambda y) = f(x) + \lambda \, \hlmath{primary}{c} ,
+    \qquad c \in \mathbb{R} .
+  \]
+  \onslide<2->{%
+    By homogeneity, \(F \leq p\) only has to be checked for \(\lambda = \pm 1\):
+    \[
+      \sup_{x \in M} \bigl( f(x) - p(x - y) \bigr)
+      \leq c \leq
+      \inf_{z \in M} \bigl( p(z + y) - f(z) \bigr) .
+    \]
+  }%
+  \onslide<3->{%
+    Such a \(c\) exists, because
+    \(f(x) + f(z) \leq p(x + z) \leq p(x - y) + p(z + y)\).
+  }
+\end{frame}
+
+\begin{frame}{Step 2: Zorn's Lemma}
+  Order the extensions of \(f\) that are dominated by \(p\) by inclusion of their
+  graphs.
+  \begin{enumerate}
+    \item<1-> Every chain has an upper bound, namely the union of its graphs.
+    \item<2-> By Zorn's lemma there is a maximal element \(F \colon N \to \mathbb{R}\).
+    \item<3-> If \(N \neq X\), Step~1 extends \(F\) further, a contradiction.
+      Hence \(N = X\). \qed
+  \end{enumerate}
+\end{frame}
+
+\section{Consequences}
+
+\begin{frame}{Corollaries in Normed Spaces}
+  \begin{corollary}
+    A bounded linear functional \(f\) on \(M\) has an extension \(F\) to \(X\) with
+    \(\norm{F} = \norm{f}\).
+  \end{corollary}
+  \begin{corollary}
+    For every \(x \neq 0\) there is \(F \in X^*\) with \(\norm{F} = 1\) and
+    \(F(x) = \norm{x}\). In particular, \(X^*\) separates the points of \(X\).
+  \end{corollary}
+\end{frame}
+
+\begin{frame}{Geometric Form}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      Disjoint, nonempty convex sets \(A\) and \(B\), one of which is open, are separated
+      by a closed hyperplane
+      \[
+        H = \{ x \mid F(x) = \alpha \} .
+      \]
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \begin{tikzpicture}[scale = 0.8]
+        \draw[primary, thick, fill = primary!30!secondary, rotate = 20]
+          (-1.4,0.6) ellipse[x radius = 1.1, y radius = 0.7] node {\(A\)};
+        \draw[blue, thick, fill = blue!30!secondary]
+          (0.8,-1.6) -- (2.5,-1.2) -- (2.3,0.2) -- (1.2,0.1) -- cycle;
+        \node at (1.7,-0.7) {\(B\)};
+        \draw[thick] (-1.2,-2) -- (1.6,2) node[right] {\(H\)};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{About This Demo}
+  \centering
+  \includegraphics[width = 0.8\textwidth]{cover.pdf}
+
+  These slides are part of the \texttt{spTemplate} bundle. \texttt{light.tex} and
+  \texttt{dark.tex} differ in the option \texttt{style} only.
+\end{frame}

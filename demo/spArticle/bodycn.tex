@@ -1,0 +1,114 @@
+% cnOnecol.tex 与 cnTwocol.tex 共用的正文
+
+\section{引言}
+
+单摆是物理学中最古老的精密仪器之一。早在 1673 年，惠更斯就推导了单摆的周期公式，
+并用它来校准时钟\cite{huygens1673horologium}。单摆的周期只取决于摆长和当地的重力加速度
+\(g\)，因此只需一把米尺和一块秒表就可以测出 \(g\)。
+
+\section{原理}
+
+质量为 \(m\) 的质点悬挂在长为 \(L\) 的轻绳上，其运动方程为\cite{zhao2004mechanics}
+\begin{equation}
+  \label{eq:motion}
+  \dv[2]{\theta}{t} + \frac{g}{L} \sin\theta = 0 .
+\end{equation}
+当摆角很小时，\(\sin\theta \approx \theta\)，式~\eqref{eq:motion} 退化为简谐振动，周期满足
+\begin{equation}
+  \label{eq:period}
+  T = 2\pi \sqrt{\frac{L}{g}}
+  \quad\Longrightarrow\quad
+  T^2 = \frac{4\pi^2}{g} \, L ,
+\end{equation}
+即周期的平方与摆长成正比。摆幅为 \(\theta_0\) 时，周期的首阶修正因子为
+\(1 + \theta_0^2/16\)\cite{nelson1986pendulum}；当 \(\theta_0 \leq 5^\circ\)
+时，这一修正小于 \(0.05\,\%\)，可以忽略。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[scale = 0.9]
+    \fill[pattern = north east lines] (-1.2,0) rectangle (1.2,0.2);
+    \draw[thick] (-1.2,0) -- (1.2,0);
+    \draw[dashed] (0,0) -- (0,-3.4);
+    \draw[thick] (0,0) -- node[pos = 0.35, above right] {\(L\)} (-60:3);
+    \draw[->] (0,-1) arc[start angle = -90, end angle = -60, radius = 1];
+    \node at (-75:1.3) {\(\theta\)};
+    \draw[-Latex, red]  (-60:3) -- ++(0,-1.2) node[right] {\(m\vec{g}\)};
+    \draw[-Latex, blue] (-60:3) -- ++(120:1.1) node[right = 2pt] {\(\vec{F}\)};
+    \fill (-60:3) circle[radius = 0.13] node[right = 4pt] {\(m\)};
+  \end{tikzpicture}
+  \caption{单摆受力示意图}
+  \label{fig:setup}
+\end{figure}
+
+\section{实验}
+
+\subsection{步骤}
+
+实验装置如图~\ref{fig:setup} 所示。对每一个摆长，将摆球拉开约 \(5^\circ\)
+后由静止释放，测量十个完整周期的总时间，从而把反应时间引入的误差减小为原来的十分之一。
+测量结果见表~\ref{tab:data}。
+
+\begin{table}[H]
+  \centering
+  \caption{周期的测量值与相应的 \(g\)}
+  \label{tab:data}
+  \smallskip
+  \begin{tabular}{cccc}
+    \hline
+    \(L/\mathrm{m}\) & \(10\,T/\mathrm{s}\) & \(T^2/\mathrm{s^2}\)
+      & \(g/(\mathrm{m/s^2})\) \\
+    \hline
+    0.400 & 12.71 & 1.615 & 9.78 \\
+    0.500 & 14.19 & 2.014 & 9.80 \\
+    0.600 & 15.57 & 2.424 & 9.77 \\
+    0.700 & 16.80 & 2.822 & 9.79 \\
+    0.800 & 17.97 & 3.229 & 9.78 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\subsection{数据处理}
+
+图~\ref{fig:fit} 给出了 \(T^2\) 随 \(L\) 的变化以及最小二乘拟合直线
+\(T^2 = kL + b\)，其中 \(k = (4.036 \pm 0.011)\,\mathrm{s^2/m}\)，
+\(b = -0.001\,\mathrm{s^2}\)。截距可以忽略，与式~\eqref{eq:period} 一致。由斜率得到
+\begin{equation}
+  g = \frac{4\pi^2}{k} = 9.78\,\mathrm{m/s^2} ,
+\end{equation}
+再由误差传递公式\cite{taylor1997error}得到
+\begin{equation}
+  \Delta g = g \, \frac{\Delta k}{k} = 0.03\,\mathrm{m/s^2} .
+\end{equation}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+        width       = 7cm,
+        height      = 5.2cm,
+        xlabel      = {\(L/\mathrm{m}\)},
+        ylabel      = {\(T^2/\mathrm{s^2}\)},
+        grid        = major,
+        legend pos  = north west,
+        legend cell align = left
+      ]
+      \addplot[only marks, mark = *, blue] coordinates {
+        (0.4,1.615) (0.5,2.014) (0.6,2.424) (0.7,2.822) (0.8,3.229)
+      };
+      \addplot[red, thick, domain = 0.35:0.85] {4.0364*x - 0.0009};
+      \legend{测量值, 线性拟合}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{周期平方与摆长的关系}
+  \label{fig:fit}
+\end{figure}
+
+\section{结论}
+
+实验验证了 \(T^2\) 与 \(L\) 的线性关系，测得
+\begin{equation}
+  \hlmath{orange}{g = (9.78 \pm 0.03)\,\mathrm{m/s^2}} ,
+\end{equation}
+在误差范围内与上海当地的重力加速度 \(9.79\,\mathrm{m/s^2}\) 相符。剩余误差很可能来自摆长的测量，
+若用游标卡尺测出摆球直径并将摆长量至球心，结果可以进一步改善。

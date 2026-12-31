@@ -1,1 +1,1 @@
-/Users/pastrysweet/Documents/GitHub/spTemplate/spBook.cls
+../../spBook.cls

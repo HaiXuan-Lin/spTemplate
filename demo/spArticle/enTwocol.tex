@@ -1,23 +1,21 @@
 \documentclass[
-    author = Sweet Pastry,
-    affiliation = Fudan University,
-    ref = refen
+  lang   = en,
+  column = twocolumn,
+  ref    = refen
 ]{spArticle}
 
-\spAbstract{
-    \lipsum[1]
+\title{Measuring Gravity with a Simple Pendulum}
+\author{Sweet Pastry}
+\affiliation{Fudan University}
+\date{\today}
+\abstract{%
+  We determine the gravitational acceleration from the period of a simple
+  pendulum. A linear fit of the squared period against the length of the string
+  yields \(g = (9.78 \pm 0.03)\,\mathrm{m/s^2}\). The numbers are illustrative; the
+  purpose of this report is to show what a typical lab report looks like when it
+  is written with \texttt{spArticle}.
 }
 
 \begin{document}
-    \section{Introduction}
-        \lipsum[2-5]
-
-    \section{Main Text}
-        \subsection{Experiment}
-            \lipsum[6-8]
-        \subsection{Analysis}
-            \lipsum[9-11]
-
-    \section{Conclusion}
-        \lipsum[12-14]
+  \input{bodyen}
 \end{document}

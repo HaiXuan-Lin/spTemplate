@@ -1,96 +1,78 @@
+% Cover page of the book, see the option "coverpage" of spBook.
+%
+% The layout is heavily based on the cover of AlJabr-1 by Li Wen-Wei,
+%   https://github.com/wenweili/AlJabr-1/blob/master/coverpage.tex
+% and the solid on the example "Parallelepiped" by Axel Pavillet,
+%   https://texample.net/parallelepiped/
 \begin{titlepage}
-	\begin{tikzpicture}[remember picture, overlay, pencildraw/.style={
-		color=octa, thick,
-		decorate,
-		decoration={random steps, segment length=1pt, amplitude=0.7pt}
-	}]
-		\node[anchor=center] (title) at ([xshift=19em, yshift=-10em] current page.north west)
-		{ \fontsize{45}{45}\texttt{spBook}};
+  \begin{tikzpicture}[remember picture, overlay]
+    % Title
+    \node[anchor = center] (title)
+      at ([xshift = 19em, yshift = -10em] current page.north west)
+      {\fontsize{45}{54}\selectfont \texttt{spBook}};
+    \node[anchor = west] (volume)
+      at ([yshift = -7em] title.west)
+      {\fontsize{26}{31}\selectfont \textbf{User Guide}};
+    \node[anchor = west] (author)
+      at ([yshift = -5em] volume.west)
+      {\fontsize{16}{20}\selectfont Sweet Pastry};
+    \draw[line width = 2pt, black!70!gray]
+      ([yshift = 1em] author.north west) -- ++(25em,0);
+    \shade[top color = gray, bottom color = black]
+      ([xshift = -1em, yshift = 1em] title.north west) rectangle ++(-1em,-20em);
 
-		\node[anchor=center] (volume) at ([yshift=-7em] title.center) {\fontsize{30}{30}\textbf{DEMO}};
+    % Credits
+    \node[anchor = south west, text width = 14em, font = \footnotesize]
+      at ([xshift = 5em, yshift = 5em] current page.south west)
+      {Cover based on works by
+      \href{https://github.com/wenweili/AlJabr-1/blob/master/coverpage.tex}{\mbox{Li Wen-Wei}}
+      and \href{https://texample.net/parallelepiped/}{Axel Pavillet}};
 
-		\node[anchor=west] (author) at ([yshift=-5em, xshift=-4pt] volume.south west) {\fontsize{18}{18}Sweet Pastry};
-		\node[anchor=west] at ([xshift=-60pt, yshift=-15pt] author.east) {\fontsize{18}{18}Coverpage code \textbf{heavily} based on \href{https://github.com/wenweili/AlJabr-1/blob/master/coverpage.tex}{Li Wen-wei} and \href{https://texample.net/parallelepiped/}{Axel Pavillet}};
+    % Tetrahedron inscribed in a parallelepiped
+    \begin{scope}[
+        shift   = {([xshift = -20em, yshift = 5em] current page.south east)},
+        scale   = 0.75,
+        opacity = 0.55
+      ]
+      \def\angle{-10}
+      \def\factor{-3}
+      \def\length{6}
+      \def\depth{5}
+      \def\height{7}
 
-		\draw[line width=2pt, color=black!70!gray] ([xshift=-2.5em, yshift=1em] author.north west) -- ++(25em,0);
-		\shade[top color=gray, bottom color=black,] ([xshift=-1em, yshift=1em] title.north west) rectangle ++(-1em,-20em);
+      \coordinate (A) at (0,0);
+      \coordinate (B) at ({-\height*sin(\angle)}, {\height*cos(\angle)});
+      \coordinate (D) at ({-\depth*sin(\factor*\angle)}, {\depth*cos(\factor*\angle)});
+      \coordinate (C) at ($(B) + (D)$);
+      \foreach \p in {A, B, C, D}
+        \coordinate (\p p) at ($(\p) + (\length,0)$);
 
-		\coordinate (pic) at ([xshift=-23em, yshift=5em] current page.south east);
-		\coordinate (pic2) at ([xshift=3em] pic);
+      \foreach \x/\y/\z in {B/Cp/D, B/D/Ap, B/Cp/Ap}
+        \filldraw[draw = red, bottom color = red!50!black, top color = cyan!50]
+          (\x) -- (\y) -- (\z);
 
-		\begin{scope}[shift = (pic2), scale=0.75, opacity=0.55]
-			\def \tta{ -10.00000000000000 }
-			\def \k{    -3.00000000000000 }
-			\def \l{     6.00000000000000 }
-			\def \d{     5.00000000000000 }
-			\def \h{     7.00000000000000 }
-			\coordinate (A) at (0,0);
-			\coordinate (B) at ({-\h*sin(\tta)},{\h*cos(\tta)});
-			\coordinate (C) at ({-\h*sin(\tta)-\d*sin(\k*\tta)},
-								{\h*cos(\tta)+\d*cos(\k*\tta)});
-			\coordinate (D) at ({-\d*sin(\k*\tta)},{\d*cos(\k*\tta)});
+      \draw[red, dashed, thin]
+        (A) -- (Dp)  (A) -- (Bp)  (A) -- (C)  (Bp) -- (Dp)  (C) -- (Dp)  (Bp) -- (C);
+      \draw[thin]
+        (B) -- (A)  (Ap) -- (Bp)  (B) -- (C)  (D) -- (C)  (A) -- (D)
+        (Ap) -- (A)  (Cp) -- (C)  (Bp) -- (B)  (Bp) -- (Cp);
+      \draw[gray, thin]
+        (Dp) -- (Cp)  (Dp) -- (D)  (Ap) -- (Dp);
+      \draw[red, very thick]
+        (Ap) -- (D)  (Ap) -- (B)  (Ap) -- (Cp)  (B) -- (D)  (Cp) -- (D)  (B) -- (Cp);
 
-			\coordinate (Ap) at (\l,0);
-			\coordinate (Bp) at ({\l-\h*sin(\tta)},{\h*cos(\tta)});
-			\coordinate (Cp) at ({\l-\h*sin(\tta)-\d*sin(\k*\tta)},
-								{\h*cos(\tta)+\d*cos(\k*\tta)});
-			\coordinate (Dp) at ({\l-\d*sin(\k*\tta)},{\d*cos(\k*\tta)});
+      \foreach \p in {A, C, Bp} \fill (\p) circle[radius = 2pt];
+      \foreach \p in {B, D, Ap, Cp} \fill[red] (\p) circle[radius = 2pt];
+      \fill[gray] (Dp) circle[radius = 2pt];
 
-			\fill[black]  (A) circle [radius=2pt];
-			\fill[red]    (B) circle [radius=2pt];
-			\fill[black]  (C) circle [radius=2pt];
-			\fill[red]    (D) circle [radius=2pt];
-			\fill[red]   (Ap) circle [radius=2pt];
-			\fill[black] (Bp) circle [radius=2pt];
-			\fill[red]   (Cp) circle [radius=2pt];
-			\fill[black] (Dp) circle [radius=2pt];
-
-			\filldraw[draw=red,bottom color=red!50!black, top color=cyan!50]
-			(B) -- (Cp) -- (D);
-			\filldraw[draw=red,bottom color=red!50!black, top color=cyan!50]
-			(B) -- (D)  -- (Ap);
-			\filldraw[draw=red,bottom color=red!50!black, top color=cyan!50]
-			(B) -- (Cp) -- (Ap);
-
-			\draw[red,-,very thick] (Ap) --  (D)
-									(Ap) --  (B)
-									(Ap) -- (Cp)
-									(B)  --  (D)
-									(Cp) --  (D)
-									(B)  -- (Cp);
-
-			\draw [-,thin] (B)  --  (A)
-						(Ap) -- (Bp)
-						(B)  --  (C)
-						(D)  --  (C)
-						(A)  --  (D)
-						(Ap) --  (A)
-						(Cp) --  (C)
-						(Bp) --  (B)
-						(Bp) -- (Cp);
-
-			\draw [gray,-,thin] (Dp) -- (Cp);
-								(Dp) --  (D);
-								(Ap) -- (Dp);
-
-			\draw (Ap) node [right]           {$A$}
-				(Bp) node [right, gray]     {$F$}
-				(Cp) node [right]           {$D$}
-				(C)  node [left,gray]       {$E$}
-				(D)  node [left]            {$B$}
-				(A)  node [left,gray]       {$G$}
-				(B)  node [above left=+5pt] {$C$}
-				(Dp) node [right,gray]      {$H$};
-
-			\fill[red]   (B) circle [radius=2pt];
-			\fill[gray] (Dp) circle [radius=2pt];
-
-			\draw[red,-,dashed, thin] (A)  -- (Dp)
-									(A)  -- (Bp)
-									(A)  --  (C)
-									(Bp) -- (Dp)
-									(C)  -- (Dp)
-									(Bp) --  (C);
-		\end{scope}
-	\end{tikzpicture}
+      \node[right]            at (Ap) {\(A\)};
+      \node[left]             at (D)  {\(B\)};
+      \node[above left = 5pt] at (B)  {\(C\)};
+      \node[right]            at (Cp) {\(D\)};
+      \node[left,  gray]      at (C)  {\(E\)};
+      \node[right, gray]      at (Bp) {\(F\)};
+      \node[left,  gray]      at (A)  {\(G\)};
+      \node[right, gray]      at (Dp) {\(H\)};
+    \end{scope}
+  \end{tikzpicture}
 \end{titlepage}

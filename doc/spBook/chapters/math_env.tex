@@ -1,88 +1,170 @@
-\spChapter[Math Environment]{Math Environment}
+\chapter{Writing Mathematics}
 
-    \section{Math Writing Support}
-        \texttt{spBook} load some essential math macro packages to support math writting, even some complex formula.
-        \begin{align}
-            \hspace{-25pt}\Gamma_{n\mathbf{Q}}^{\mathrm{ex-ph}}\left(T\right)&=\frac{2\pi}{\hbar}\frac{1}{\mathcal{N}_\mathbf{q}}\sum_{m\nu\mathbf{q}}\left|\mathcal{G}_{nm\nu}(\mathbf{Q},\mathbf{q})\right|^2\left[\left(N_{\nu\mathbf{q}}+1+F_{m\mathbf{Q}+\mathbf{q}}\right)\times\delta\left(E_{n\mathbf{Q}}-E^\prime_{m\mathbf{Q}+\mathbf{q}}-\hbar\omega_{\nu\mathbf{q}}\right)\right.\nonumber
-            \\
-            &\left.+\left(N_{\nu\mathbf{q}}-F_{m\mathbf{Q}+\mathbf{q}}\right)\times\delta\left(E_{n\mathbf{Q}}-E^\prime_{m\mathbf{Q}+\mathbf{q}}+\hbar\omega_{\nu\mathbf{q}}\right)\right]
-        \end{align}
+\section{Formulas}
 
-    \section{\texttt{tikz} and \texttt{tikz-cd}}
-        The \texttt{spArticle} class automatically  loads the \texttt{tikz} package, allowing you to create diagrams and figures directly without any additional configuration.\footnote{This figure's origin code is copy from \href{https://www.mathcha.io/}{mathcha}.}
-        \tikzset{every picture/.style={line width=0.75pt}}
-        \begin{figure}[H]
-            \begin{tikzpicture}[x=0.75pt,y=0.75pt,yscale=-1,xscale=1]
-                \draw [color={rgb, 255:red, 73; green, 135; blue, 206 }  ,draw opacity=1 ][line width=1.5]  (246,173) -- (485,173)(266,12) -- (266,195) (478,168) -- (485,173) -- (478,178) (261,19) -- (266,12) -- (271,19) (297,168) -- (297,178)(328,168) -- (328,178)(359,168) -- (359,178)(390,168) -- (390,178)(421,168) -- (421,178)(452,168) -- (452,178)(261,142) -- (271,142)(261,111) -- (271,111)(261,80) -- (271,80)(261,49) -- (271,49) ;
-                \draw   ;
-                \draw  [color={rgb, 255:red, 70; green, 155; blue, 36 }  ,draw opacity=1 ][line width=1.5]  (247,189) .. controls (298.67,-51) and (350.33,329) .. (402,89) ; 
-                \draw  [color={rgb, 255:red, 209; green, 53; blue, 53 }  ,draw opacity=1 ][line width=1.5]  (328,31) .. controls (369.67,217.67) and (411.33,217.67) .. (453,31) ;
-                \draw [color={rgb, 255:red, 141; green, 34; blue, 137 }  ,draw opacity=1 ][line width=1.5]    (221,30) -- (505,192) ;
-                \draw  [line width=0.75]  (391.4,127.4) .. controls (393.75,123.37) and (392.91,120.18) .. (388.88,117.83) -- (381.48,113.51) .. controls (375.72,110.15) and (374.02,106.45) .. (376.37,102.42) .. controls (374.02,106.45) and (369.96,106.79) .. (364.21,103.43)(366.8,104.94) -- (357.78,99.68) .. controls (353.75,97.33) and (350.55,98.17) .. (348.2,102.2) ;
-                \draw (286,49) node  [color={rgb, 255:red, 146; green, 29; blue, 130 }  ,opacity=1 ,rotate=-30.96]  {$A_{1}$};
-                \draw (469,151) node  [color={rgb, 255:red, 145; green, 25; blue, 123 }  ,opacity=1 ,rotate=-30.96]  {$A_{2}$};
-                \draw (234,193) node  [color={rgb, 255:red, 36; green, 114; blue, 18 }  ,opacity=1 ,rotate=-14.47]  {$y=x^{3}$};
-                \draw (365,42) node  [color={rgb, 255:red, 179; green, 35; blue, 24 }  ,opacity=1 ,rotate=-344.74]  {$y=x^{2}$};
-                \draw (382.8,93.2) node  [font=\footnotesize,rotate=-22.93]  {$d$};
-            \end{tikzpicture}
-            \vspace{-80pt}
-            \caption{tikz draw graph example}
-        \end{figure}
-        \begin{figure}[H]
-            \centering
-            \begin{tikzcd}
-                T
-                \arrow[drr, bend left, "x"]
-                \arrow[ddr, bend right, "y"]
-                \arrow[dr, dotted, "{(x,y)}" description] & & \\
-                & X \times_Z Y \arrow[r, "p"] \arrow[d, "q"]
-                & X \arrow[d, "f"] \\
-                & Y \arrow[r, "g"]
-                & Z
-            \end{tikzcd}
-            \caption{commutative diagram demo1}
-        \end{figure}
-        \begin{figure}[H]
-            \begin{tikzcd}[row sep=scriptsize, column sep=scriptsize]
-                & f^* E_V \arrow[dl] \arrow[rr] \arrow[dd] & & E_V \arrow[dl] \arrow[dd] \\
-                f^* E \arrow[rr, crossing over] \arrow[dd] & & E \\
-                & U \arrow[dl] \arrow[rr] & & V \arrow[dl] \\
-                M \arrow[rr] & & N \arrow[from=uu, crossing over]\\
-            \end{tikzcd}
-            \caption{commutative diagram demo2}
-        \end{figure}
+The packages \texttt{amsmath}, \texttt{amssymb}, \texttt{mathrsfs}, \texttt{esint},
+\texttt{tensor}, \texttt{cancel} and \texttt{physics} are loaded by the class, so that
+even long formulas can be typeset without further preparation:
+\begin{align}
+  \Gamma_{n\mathbf{Q}}^{\mathrm{ex\text{-}ph}}(T)
+  = \frac{2\pi}{\hbar} \frac{1}{\mathcal{N}_{\mathbf{q}}}
+    & \sum_{m\nu\mathbf{q}}
+      \abs{\mathcal{G}_{nm\nu}(\mathbf{Q}, \mathbf{q})}^2 \nonumber \\
+    \times \Bigl[
+      & \bigl( N_{\nu\mathbf{q}} + 1 + F_{m\mathbf{Q}+\mathbf{q}} \bigr) \,
+        \delta\bigl( E_{n\mathbf{Q}} - E'_{m\mathbf{Q}+\mathbf{q}}
+          - \hbar\omega_{\nu\mathbf{q}} \bigr) \nonumber \\
+      {} + {} & \bigl( N_{\nu\mathbf{q}} - F_{m\mathbf{Q}+\mathbf{q}} \bigr) \,
+        \delta\bigl( E_{n\mathbf{Q}} - E'_{m\mathbf{Q}+\mathbf{q}}
+          + \hbar\omega_{\nu\mathbf{q}} \bigr)
+    \Bigr] .
+\end{align}
+Chemical formulas are written with \cs{ce} from the package \texttt{mhchem}, for
+example \ce{Hg^2+ ->[I-] HgI2 ->[I-] [Hg^{II}I4]^2-}.
 
-    \section{Math Statement Index}
-        \texttt{spBook} has set a function that automatically add index table of math statement like \emph{definition}, \emph{theorem} or \emph{example} and so on.
+\section{Statements}
+\label{sec:statements}
 
-        For example:
-        \begin{definition}[Named Definition]
-            Here is definition environment. With the name of this definition, it will be automatically written into index appendix.
-        \end{definition}
-        \lipsum[1-3]
-        \begin{theorem}[Cauchy's Integral Formula]
-            Let $f(z)$ be holomorphic in a simply connected domain $\Omega$ and let $C$ be a simple closed contour within $\Omega$, enclosing a point $a \in \Omega$. Then, for all $z$ inside $C$,
-            \[
-            f(a) = \frac{1}{2\pi i} \oint_C \frac{f(z)}{z-a} \, dz.
-            \]
-            This is Cauchy intergral Formula.
-        \end{theorem}
-        \begin{proof}
-            Since $f(z)$ is holomorphic in $\Omega$, we can define the function
-            \[
-            g(z) = \frac{f(z)}{z-a}.
-            \]
-            Because $f(z)$ is analytic in $\Omega$ and $C$ is a simple closed contour enclosing $a$, we can apply Cauchy's Residue Theorem. The function $g(z)$ has a simple pole at $z=a$ with residue
-            \[
-            \operatorname{Res}(g, a) = f(a).
-            \]
-            By the Residue Theorem, we get:
-            \[
-            \oint_C g(z) \, dz = 2\pi i \operatorname{Res}(g, a) = 2\pi i f(a).
-            \]
-            Therefore, we conclude that:
-            \[
-            f(a) = \frac{1}{2\pi i} \oint_C \frac{f(z)}{z-a} \, dz.
-            \]
-        \end{proof}
-        \lipsum[12-16]
+\subsection{Available Environments}
+
+The class defines an environment for every kind of statement that is common in
+mathematical texts:
+\begin{center}
+  \small
+  \begin{tabular}{lll}
+    \texttt{definition}  & \texttt{definition-theorem} & \texttt{definition-proposition} \\
+    \texttt{theorem}     & \texttt{lemma}              & \texttt{proposition} \\
+    \texttt{corollary}   & \texttt{conjecture}         & \texttt{hypothesis} \\
+    \texttt{axiom}       & \texttt{postulate}          & \texttt{assumption} \\
+    \texttt{example}     & \texttt{exercise}           & \texttt{remark} \\
+    \texttt{convention}  & \texttt{proof}              &
+  \end{tabular}
+\end{center}
+Statements are numbered within the section, separately for each kind; proofs are not
+numbered and end with an open box. If the option \texttt{colorbox} is set,
+definitions, theorems, corollaries, lemmas, propositions, assumptions, postulates and
+axioms are printed on a coloured background.
+
+All environments have the same two optional arguments,
+\begin{center}
+  \cs{begin\{theorem\}}\oarg{name}\oarg{index entry} ,
+\end{center}
+as in the following example.
+\begin{code}
+\begin{theorem}[Cauchy's Integral Formula]
+  Let \(f\) be holomorphic in ...
+\end{theorem}
+\begin{proof}
+  By assumption ...
+\end{proof}
+\end{code}
+
+\subsection{An Example}
+
+\begin{definition}[Holomorphic Function]
+  A function \(f \colon \Omega \to \mathbb{C}\) on an open set
+  \(\Omega \subset \mathbb{C}\) is called \emph{holomorphic} if the limit
+  \[
+    f'(a) = \lim_{z \to a} \frac{f(z) - f(a)}{z - a}
+  \]
+  exists for every \(a \in \Omega\).
+\end{definition}
+
+\begin{theorem}[Cauchy's Integral Formula][Cauchy!integral formula]
+  \label{thm:cauchy}
+  Let \(f\) be holomorphic in a simply connected domain \(\Omega\), and let
+  \(C \subset \Omega\) be a simple closed contour, traversed counterclockwise. Then
+  \[
+    f(a) = \frac{1}{2\pi i} \oint_C \frac{f(z)}{z - a} \, \mathrm{d}z
+  \]
+  for every point \(a\) inside \(C\).
+\end{theorem}
+
+\begin{proof}
+  The integrand is holomorphic in \(\Omega \setminus \{a\}\), so \(C\) may be replaced
+  by a circle of radius \(r\) around \(a\) without changing the integral. Since
+  \(\oint_{\abs{z-a}=r} \frac{\mathrm{d}z}{z-a} = 2\pi i\), we obtain
+  \[
+    \abs{\frac{1}{2\pi i} \oint_C \frac{f(z)}{z - a} \, \mathrm{d}z - f(a)}
+    = \abs{\frac{1}{2\pi i}
+        \oint_{\abs{z-a}=r} \frac{f(z) - f(a)}{z - a} \, \mathrm{d}z}
+    \leq \max_{\abs{z-a}=r} \abs{f(z) - f(a)} .
+  \]
+  The right-hand side tends to zero for \(r \to 0\), because \(f\) is continuous, while
+  the left-hand side does not depend on \(r\).
+\end{proof}
+
+\begin{corollary}[Mean Value Property]
+  The value of a holomorphic function at the centre of a disc is the mean of its values
+  on the boundary.
+\end{corollary}
+
+\begin{remark}
+  Theorem~\ref{thm:cauchy} shows that a holomorphic function is determined by its
+  boundary values.
+\end{remark}
+
+\subsection{The Statement Index}
+\label{sec:index}
+
+Every statement that has a name is listed in the statement index at the end of the
+book. By default the entry is the name itself. The second optional argument replaces
+the entry and follows the syntax of \cs{index}:
+\begin{center}
+  \small
+  \begin{tabular}{ll}
+    \texttt{Newton}             & plain entry \\
+    \texttt{Cauchy!integral formula} & sub-entry of \emph{Cauchy} \\
+    \texttt{dingli@}\(\langle\)\textit{text}\(\rangle\)
+      & print \(\langle\)\textit{text}\(\rangle\), but sort it as \emph{dingli}
+  \end{tabular}
+\end{center}
+The last form is useful for Chinese names, which can be sorted by their pinyin.
+
+\section{Diagrams}
+
+The package \texttt{tikz} and its companions \texttt{pgfplots}, \texttt{tikz-cd},
+\texttt{circuitikz} and \texttt{chemfig} are available. Figures~\ref{fig:contour}
+and~\ref{fig:cube} show two examples. The placement option \texttt{[H]} puts a figure
+exactly where it appears in the source.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      scale = 1.1,
+      contour/.style = {
+        thick, postaction = decorate,
+        decoration = {markings, mark = at position 0.3 with {\arrow{Latex}}}
+      }
+    ]
+    \draw[-Latex] (-0.6,0) -- (5,0) node[below] {\(\Re z\)};
+    \draw[-Latex] (0,-0.6) -- (0,3.6) node[left] {\(\Im z\)};
+    \draw[contour, violet, fill = violet!8]
+      plot[smooth cycle, tension = 0.8]
+      coordinates {(0.8,0.7) (3,0.5) (4.2,1.8) (2.8,3) (1,2.4)};
+    \draw[contour, teal, fill = teal!12] (2.4,1.7) circle[radius = 0.7];
+    \draw (2.4,1.7) -- node[above, sloped, font = \small] {\(r\)} +(200:0.7);
+    \fill (2.4,1.7) circle[radius = 1.2pt] node[right] {\(a\)};
+    \node[violet] at (4.4,2.4) {\(C\)};
+  \end{tikzpicture}
+  \caption{Contours in the proof of Cauchy's integral formula.}
+  \label{fig:contour}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[row sep = scriptsize, column sep = scriptsize]
+    & f^* E_V \arrow[dl] \arrow[rr] \arrow[dd] & & E_V \arrow[dl] \arrow[dd] \\
+    f^* E \arrow[rr, crossing over] \arrow[dd] & & E \\
+    & U \arrow[dl] \arrow[rr] & & V \arrow[dl] \\
+    M \arrow[rr] & & N \arrow[from = uu, crossing over]
+  \end{tikzcd}
+  \caption{Restriction and pullback of a vector bundle.}
+  \label{fig:cube}
+\end{figure}
+
+\section{References}
+
+Bibliographic data is managed by \texttt{biblatex}. Works are cited with \cs{cite}, for
+example \cite{lamport1994latex} for \LaTeX\ and \cite{mittelbach2004latex} for its
+packages, and the bibliography refers back to the pages of the citations.

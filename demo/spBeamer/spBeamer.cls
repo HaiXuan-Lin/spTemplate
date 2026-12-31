@@ -1,1 +1,1 @@
-/Users/pastrysweet/Documents/GitHub/spTemplate/spBeamer.cls
+../../spBeamer.cls

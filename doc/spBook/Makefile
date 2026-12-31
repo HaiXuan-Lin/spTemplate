@@ -1,27 +1,30 @@
-XE_COMPILE = xelatex -interaction=nonstopmode -shell-escape
-PDF_COMPILE = pdflatex -interaction=nonstopmode -shell-escape
+# Documentation of spBook
+#
+#   make            compile every document with XeLaTeX
+#   make <name>     compile a single document, e.g. "make doc"
+#   make pdf        compile with pdfLaTeX
+#   make clean      remove the auxiliary files
 
-default:
-	$(XE_COMPILE) doc
-	biber doc
-	$(XE_COMPILE) doc
-	$(XE_COMPILE) doc
-	latexmk -c doc
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.dvi
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+ENGINE  = xelatex
+FLAGS   = -interaction=nonstopmode -shell-escape
+JOBS    = doc
+PDFJOBS = $(JOBS)
+AUXEXT  = aux bbl bcf blg fdb_latexmk fls idx ilg ind lof log lot nav out \
+          run.xml snm synctex.gz thm toc vrb xdv
+
+.PHONY: all pdf clean $(JOBS)
+
+all: $(JOBS)
 
 pdf:
-	$(PDF_COMPILE) doc
-	biber doc
-	$(PDF_COMPILE) doc
-	$(PDF_COMPILE) doc
-	latexmk -c doc
-	@rm -f *.aux *.log *.idx *.ind *.ilg *.thm *.toc *.blg *.bbl *.bcf *.out *.dvi
-	@rm -f *.fls *.fdb_latexmk *.run.xml *.synctex.gz *.xdv *~ *.lof *.lot
-	@rm -f .metadonnees*
+	$(MAKE) ENGINE=pdflatex $(PDFJOBS)
 
-coverpage:
-	$(XE_COMPILE) coverpage
-	$(XE_COMPILE) coverpage
-	$(XE_COMPILE) coverpage
+$(JOBS):
+	$(ENGINE) $(FLAGS) $@
+	biber $@
+	$(ENGINE) $(FLAGS) $@
+	$(ENGINE) $(FLAGS) $@
+	@rm -f $(addprefix $@.,$(AUXEXT)) statement.idx statement.ind statement.ilg
+
+clean:
+	@rm -f $(foreach job,$(JOBS),$(addprefix $(job).,$(AUXEXT))) statement.idx statement.ind statement.ilg

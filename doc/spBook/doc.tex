@@ -1,24 +1,31 @@
 \documentclass[
-    ref = ./chapters/ref.bib,
-    coverpage = ./chapters/coverpage.tex,
-    geometry = b5,
-    lang = en,
-    colorbox = true,
-    mathfont = palatino
+  lang      = en,
+  geometry  = b5,
+  colorbox  = true,
+  mathfont  = palatino,
+  coverpage = chapters/coverpage,
+  ref       = chapters/ref
 ]{spBook}
-\spTitle{\texttt{spTitle} Document}
-\spAuthor{Sweet Pastry}
+
+\title{The \texttt{spBook} Class\\[1ex] \large User Guide, Version 2.0.0}
+\author{Sweet Pastry}
 \date{\today}
 
-
+% Notation used in this document
+\newcommand{\cs}[1]{\texttt{\textbackslash#1}}
+\newcommand{\marg}[1]{\texttt{\{}\(\langle\)\textit{#1}\(\rangle\)\texttt{\}}}
+\newcommand{\oarg}[1]{\texttt{[}\(\langle\)\textit{#1}\(\rangle\)\texttt{]}}
+\DefineVerbatimEnvironment{code}{Verbatim}{
+  fontsize = \small, frame = leftline, framesep = 8pt, rulecolor = \color{teal}
+}
 
 \begin{document}
-    \newcommand{\inputChapter}[1]{\input{./chapters/#1}}
 
-    \frontmatter
-    \inputChapter{preface}
+\frontmatter
+\input{chapters/preface}
 
-    \mainmatter
-    \inputChapter{how_to_use}
-    \inputChapter{math_env}
+\mainmatter
+\input{chapters/how_to_use}
+\input{chapters/math_env}
+
 \end{document}
