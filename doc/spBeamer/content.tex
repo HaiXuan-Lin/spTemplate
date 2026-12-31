@@ -3,7 +3,7 @@
 \title{The \texttt{spBeamer} Class}
 \author[SP]{Sweet Pastry}
 \affiliation[FDU]{Fudan University, Shanghai, China}
-\date{Version 2.0.0, \today}
+\date{Version 2.1.0, \today}
 
 % Notation used in this document
 \newcommand{\cs}[1]{\texttt{\textbackslash#1}}
@@ -97,8 +97,30 @@ xelatex talk
     \texttt{ref} & \texttt{ref} & bibliography database \\
     \texttt{bibstyle} & \texttt{ieee}
       & style of \texttt{biblatex}; \texttt{gb7714-2015} if \texttt{lang = cn} \\
-    \texttt{nocite} & \texttt{true} & print entries that are not cited, too
+    \texttt{nocite} & \texttt{true} & print entries that are not cited, too \\
+    \texttt{refsegment} & \texttt{false}
+      & print the references on the slides that cite them, see the next slide
   \end{tabularx}
+\end{frame}
+
+\begin{frame}[fragile]{References on the Slides}
+  \small
+\begin{code}
+\documentclass[refsegment]{spBeamer}
+\end{code}
+  Every frame lists the works that it cites at the bottom, and the final list of
+  references is omitted, so \texttt{nocite} has no effect. Just use \cs{cite};
+  nothing else has to be typed.
+  \begin{itemize}
+    \item The entries are short and follow the style of the American Physical
+      Society: \\
+      {\footnotesize A.~Einstein, Ann.\ Phys.\ \textbf{322}, 891 (1905).}
+    \item Journals are abbreviated if the entry has a field
+      \texttt{shortjournal}.
+    \item A work keeps its number in the whole talk.
+    \item Another \texttt{bibstyle} may be chosen. With \texttt{lang = cn} the
+      default remains \texttt{gb7714-2015}, which requires titles.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Colours}

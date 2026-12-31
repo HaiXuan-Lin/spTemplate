@@ -4,7 +4,7 @@
 %% Copyright (C) 2025-2026 Haixuan Lin <haixuan.lin2005@gmail.com>
 %%
 \NeedsTeXFormat{LaTeX2e}[2022-11-01]
-\ProvidesExplClass {spBeamer} {2026-12-31} {2.0.0}
+\ProvidesExplClass {spBeamer} {2026-12-31} {2.1.0}
   {Ready-to-write beamer class for talks and seminars}
 
 
@@ -42,6 +42,7 @@
 \str_new:N  \l__spbeamer_mathfont_str
 \bool_new:N \l__spbeamer_colorlinks_bool
 \bool_new:N \l__spbeamer_nocite_bool
+\bool_new:N \l__spbeamer_refsegment_bool
 
 \DeclareKeys
   {
@@ -90,6 +91,8 @@
     bibstyle           .initial:n  = undefined ,
     nocite             .bool_set:N = \l__spbeamer_nocite_bool ,
     nocite             .initial:n  = true ,
+    refsegment         .bool_set:N = \l__spbeamer_refsegment_bool ,
+    refsegment         .initial:n  = false ,
   }
 \ProcessKeyOptions
 
@@ -215,10 +218,40 @@
 %%% Bibliography
 %%% ------------------------------------------------------------------ %%%
 
+% References at the bottom of a slide have to be short. The default is the
+% style of the American Physical Society without titles, e.g.
+%
+%    A. Einstein, Ann. Phys. 322, 891 (1905).
+\bool_new:N \l__spbeamer_short_bib_bool
 \str_if_eq:VnT \l__spbeamer_bibstyle_str { undefined }
   {
-    \str_set:Ne \l__spbeamer_bibstyle_str
-      { \__spbeamer_if_cn:TF { gb7714-2015 } { ieee } }
+    \__spbeamer_if_cn:TF
+      { \str_set:Nn \l__spbeamer_bibstyle_str { gb7714-2015 } }
+      {
+        \bool_if:NTF \l__spbeamer_refsegment_bool
+          { \str_set:Nn \l__spbeamer_bibstyle_str { phys } }
+          { \str_set:Nn \l__spbeamer_bibstyle_str { ieee } }
+      }
+  }
+
+\bool_if:NT \l__spbeamer_refsegment_bool
+  {
+    \PassOptionsToPackage { maxbibnames = 3 , minbibnames = 1 } { biblatex }
+    \str_if_eq:VnT \l__spbeamer_bibstyle_str { phys }
+      { \bool_set_true:N \l__spbeamer_short_bib_bool }
+  }
+\bool_if:NT \l__spbeamer_short_bib_bool
+  {
+    \PassOptionsToPackage
+      {
+        biblabel     = brackets ,
+        articletitle = false ,
+        chaptertitle = false ,
+        pageranges   = false ,
+        eprint       = true ,
+        url          = true
+      }
+      { biblatex }
   }
 
 \RequirePackage { xurl }
@@ -240,6 +273,141 @@
     {DOI: \nolinkurl{#1}}%
 }
 \ExplSyntaxOn
+
+
+%%% ------------------------------------------------------------------ %%%
+%%% References on each slide (option refsegment)
+%%% ------------------------------------------------------------------ %%%
+
+% Every frame is a reference segment of biblatex. The entries of the segment are
+% added to the footnotes of the slide, for which beamer reserves space at the
+% bottom. The labels are those of the whole document, i.e. a work that is cited
+% in several frames keeps its number.
+
+\tl_new:N \l__spbeamer_tmp_tl
+\prg_generate_conditional_variant:Nnn \tl_if_blank:n { v } { F }
+
+% Drop everything that is not needed to find the work.
+\cs_new_protected:Npn \__spbeamer_shorten_entry:
+  {
+    \clist_map_function:nN
+      { addendum , annotation , issn , isbn , note , pagetotal , urlyear }
+      \clearfield
+    \clearlist { language }
+    \ifentrytype { online } { } { \clearfield { url } }
+    \iffieldundef { shortjournal } { }
+      {
+        \savefield { shortjournal } { \l__spbeamer_tmp_tl }
+        \restorefield { journaltitle } { \l__spbeamer_tmp_tl }
+      }
+    \iffieldundef { journaltitle }
+      {
+        \bool_if:NT \l__spbeamer_short_bib_bool
+          {
+            % The number of a preprint contains its year.
+            \iffieldundef { eprint } { }
+              { \clist_map_function:nN { title , year , month } \clearfield }
+          }
+      }
+      {
+        \clearfield { eprint }
+        \iffieldundef { volume } { } { \clearfield { number } }
+      }
+    \bool_if:NF \l__spbeamer_short_bib_bool { \clearfield { doi } }
+  }
+
+\cs_new_protected:Npn \__spbeamer_print_segment:
+  {
+    \setbeamercolor { bibliography~entry~author   } { fg = normal~text.fg }
+    \setbeamercolor { bibliography~entry~title    } { fg = normal~text.fg }
+    \setbeamercolor { bibliography~entry~location } { fg = normal~text.fg }
+    \setbeamercolor { bibliography~entry~note     } { fg = normal~text.fg }
+    \setbeamercolor { bibliography~item           } { fg = normal~text.fg }
+    \skip_zero:N \bibitemsep
+    \skip_zero:N \parskip
+    \printbibliography [ segment = \therefsegment , heading = none ]
+  }
+
+% The options "allowframebreaks" and "shrink" do not take the height of the
+% footnotes into account. For them the references are a part of the text.
+\cs_new_protected:Npn \__spbeamer_add_segment:
+  {
+    \bool_lazy_or:nnTF
+      { \legacy_if_p:n { beamer@autobreak } }
+      { \legacy_if_p:n { beamer@shrink } }
+      { \__spbeamer_add_segment_to_text: }
+      { \__spbeamer_add_segment_to_footnotes: }
+  }
+
+\cs_new_protected:Npn \__spbeamer_add_segment_to_text:
+  {
+    \par
+    \nobreak
+    \skip_vertical:n { 0pt plus 1filll }
+    \vbox:n
+      {
+        \@parboxrestore
+        \footnoterule
+        \__spbeamer_print_segment:
+      }
+  }
+
+% The box is also used by \footnote and hence may already contain material.
+\cs_new_protected:Npn \__spbeamer_add_segment_to_footnotes:
+  {
+    \vbox_gset:Nn \beamer@footins
+      {
+        \dim_set_eq:NN \hsize \framewidth
+        \dim_set_eq:NN \textwidth \hsize
+        \dim_set_eq:NN \columnwidth \hsize
+        \vbox_unpack_drop:N \beamer@footins
+        \@parboxrestore
+        \__spbeamer_print_segment:
+      }
+  }
+
+\bool_if:NT \l__spbeamer_refsegment_bool
+  {
+    \AtEveryBibitem { \__spbeamer_shorten_entry: }
+    \cs_set:Npn \bibfont { \tiny }
+    \dim_set:Nn \biblabelsep { 4pt }
+
+    % The remaining titles are those of books, which keep their capitals.
+    \bool_if:NT \l__spbeamer_short_bib_bool
+      { \DeclareFieldFormat { titlecase } {#1} }
+
+    % A work may be listed on several slides on purpose.
+    \cs_if_exist_use:N \BiblatexSplitbibDefernumbersWarningOff
+
+    % The entry is on the same slide, there is no need to link to it.
+    \DeclareFieldFormat { bibhyperref }
+      {
+        \bool_if:NTF \l__spbeamer_colorlinks_bool
+          { \textcolor { accent } {#1} } {#1}
+      }
+
+    \cs_set:Npn \footnoterule
+      {
+        \skip_vertical:n { 4pt }
+        \hrule height 0.4pt \scan_stop:
+        \skip_vertical:n { 3pt }
+      }
+
+    % The start page is empty until the first slide of a frame is typeset.
+    \hook_gput_code:nnn { env / beamer@frameslide / before } { . }
+      { \tl_if_blank:VT \beamer@framestartpage { \newrefsegment } }
+
+    % This hook is executed at the end of each slide, after all overlays are
+    % closed. A frame that is broken automatically prints its references once.
+    \hook_gput_code:nnn { env / beamer@framepauses / after } { . }
+      {
+        \int_compare:nNnF { \beamer@autobreakcount } > { 1 }
+          {
+            \tl_if_blank:vF { blx@segm@ \int_use:c { c@refsection } @ \therefsegment }
+              { \__spbeamer_add_segment: }
+          }
+      }
+  }
 
 
 %%% ------------------------------------------------------------------ %%%
@@ -508,7 +676,19 @@
 \__spbeamer_gobble_in_autobreak:N \frametitle
 \__spbeamer_gobble_in_autobreak:N \framesubtitle
 
-\hook_gput_code:nnn { enddocument } { . }
+% Without the title the text would run into the headline.
+\hook_gput_code:nnn { env / beamer@frameslide / begin } { . }
+  {
+    \bool_lazy_all:nT
+      {
+        { \legacy_if_p:n { beamer@autobreak } }
+        { ! \legacy_if_p:n { beamer@plainframe } }
+        { \int_compare_p:nNn { \beamer@autobreakcount } > { 1 } }
+      }
+      { \skip_add:Nn \beamer@frametopskipautobreak { 14pt } }
+  }
+
+\cs_new_protected:Npn \__spbeamer_print_references:
   {
     \begin { frame } [ allowframebreaks , plain ]
       \frametitle
@@ -519,6 +699,11 @@
       \bool_if:NT \l__spbeamer_nocite_bool { \nocite { * } }
       \printbibliography [ title = \l__spbeamer_bib_name_tl ]
     \end { frame }
+  }
+
+\hook_gput_code:nnn { enddocument } { . }
+  {
+    \bool_if:NF \l__spbeamer_refsegment_bool { \__spbeamer_print_references: }
     \begin { frame } [ plain ] { }
       \centering
       \Huge \bfseries

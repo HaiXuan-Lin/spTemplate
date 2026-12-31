@@ -81,6 +81,7 @@ In `spBeamer`, `\author` and `\affiliation` accept a short form for the footline
 | `colorlinks` | `true`, `false` | all |
 | `mathfont` | `palatino`, `fourier`, `times`, `euler`, … | all |
 | `column` | `twocolumn`, `onecolumn` | `spArticle` |
+| `refsegment` | `false`, `true`: print short references on the slides that cite them instead of a list at the end | `spBeamer` |
 | `style` | `0` to `5` | `spBeamer` |
 | `sectionpagestyle` | `0`, `1` | `spBeamer` |
 | `geometry` | `a4`, `b5` | `spBook` |
